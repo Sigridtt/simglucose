@@ -66,6 +66,12 @@ class FalseInfoScenario(IllnessScenario):
             t = parseTime(h, self.start_time)
             self._announced[t] = self._announced.get(t, 0.0) + float(g)
 
+    def announce(self, t, g):
+        """Announce g carbs (not eaten) at time t; for false meals decided during the run."""
+        t = parseTime(t, self.start_time)
+        self._announced[t] = self._announced.get(t, 0.0) + float(g)
+        self.announcement_schedule.append(((t - self.start_time).total_seconds() / 3600.0, float(g)))
+
     def get_action(self, t):
         a = super().get_action(t)
         return FalseInfoAction(*a, announced=self._announced.get(t, 0.0))

@@ -63,7 +63,7 @@ from ISF_adaptation_plot import isf_tracking, load, period_rows
 #PATIENTS = ALL_PATIENTS
 PATIENTS = ["adult#001"]
 # PATIENTS = ["child#001", "adolescent#001", "adult#001"]
-SCENARIOS_TO_RUN = ["false_meal_3days"] #"base", "false_meal_once",
+SCENARIOS_TO_RUN = ["false_meal_cgm"] #"base", "false_meal_once", ,"false_meal_3days"
 CASES_TO_RUN = ["illness", "illness_no_adapt", "illness_BB"]
 LAMBDA_DAY = 0.3                       # cfg.ISFLambdaDay, as the last full illness run
 FALSE_MEAL_HOUR = 19.0                 # hour of day, between lunch (12) and dinner (18)
@@ -72,12 +72,22 @@ FALSE_MEAL_SCENARIOS = {               # scenario: days with a false meal (0 = f
     "false_meal_once": [ILLNESS_START_DAY],                            # 1: first illness day (7)
     "false_meal_3days": [ILLNESS_START_DAY + d for d in range(3)],     # 2: first 3 illness days (7, 8, 9)
 }
+FALSE_MEAL_RULES = {                   # scenario: false meals entered when the patient sees a high CGM
+    "false_meal_cgm": dict(            # 3: "fake carbs" to get more insulin when high
+        cgm_min=200.0,                 # mg/dL; CGM at or above this ...
+        high_for_h=2.0,                #   ... without a break for at least this long
+        days=(ILLNESS_START_DAY, ILLNESS_END_DAY),   # [from, to) day; the illness days (7-10)
+        awake=(7.0, 23.0),             # hours of day the patient checks the CGM
+        after_meal_h=2.0,              # at least this long after the last eaten meal
+        between_h=3.0,                 # at least this long after the previous false meal
+    ),
+}
 TABLE_FONTSIZE = 11                    # text size of the metrics table
 ILLNESS_COLOUR, ILLNESS_ALPHA = "tab:red", 0.08   # illness shading in the plots and the table
 # ==========================================================================
 
 OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "AA_Results"
-SCENARIOS = ("base", *FALSE_MEAL_SCENARIOS)
+SCENARIOS = ("base", *FALSE_MEAL_SCENARIOS, *FALSE_MEAL_RULES)
 PERIODS = {"pre": "before", "illness": "during", "post": "after"}
 CASE_STYLE = {                          # case: (label, colour); colours as ISF_adaptation_plot.py
     "illness_BB": ("BB controller", "tab:brown"),
@@ -103,8 +113,46 @@ def build_scenario(kind, days, start_day, end_day, reduction):
               target_rat_multiplier=1.0, max_glucose_offset_mmol_per_l=0.0, ramp_fraction=RAMP_FRACTION)
     if kind == "base":
         return IllnessScenario(**kw)
+    if kind in FALSE_MEAL_RULES:                         # false meals added during the run (FalseMealRule)
+        return FalseInfoScenario(**kw)
     ann = build_announcements(meals, [("false_meal", h, g) for h, g in false_meals(kind)])
     return FalseInfoScenario(**kw, announcement_schedule=ann)
+
+class FalseMealRule:
+    """Decides at each control step whether the patient enters a false meal (FALSE_MEAL_RULES).
+    It sees what the patient sees: the CGM and the clock, and the meals eaten."""
+
+    def __init__(self, rule, meal_hours):
+        self.rule, self.meal_hours = rule, sorted(meal_hours)
+        self.last = -np.inf                                # hour of the previous false meal
+        self.high_since = None                             # hour the CGM went >= cgm_min
+
+    def __call__(self, hour, cgm):
+        r = self.rule
+        if cgm >= r["cgm_min"]:
+            self.high_since = hour if self.high_since is None else self.high_since
+        else:
+            self.high_since = None
+        eaten = [h for h in self.meal_hours if h <= hour]
+        if not (24 * r["days"][0] <= hour < 24 * r["days"][1]
+                and r["awake"][0] <= hour % 24 < r["awake"][1]
+                and self.high_since is not None and hour - self.high_since >= r["high_for_h"]
+                and (not eaten or hour - eaten[-1] >= r["after_meal_h"])
+                and hour - self.last >= r["between_h"]):
+            return False
+        self.last = hour
+        return True
+
+
+def false_meal_hours(hist):
+    """Hours since START of the false meals in a saved history (announced but not eaten).
+    Histories from before env.py recorded CHO_announced have no false meals."""
+    if "CHO_announced" not in hist:
+        return np.array([])
+    st = (hist["Time"].iloc[1] - hist["Time"].iloc[0]).total_seconds() / 60
+    extra = (hist["CHO_announced"].fillna(0) - hist["CHO"].fillna(0)) * st     # g per sample
+    t = hist.loc[extra > 1.0, "Time"]
+    return ((t - pd.Timestamp(START)).dt.total_seconds() / 3600).to_numpy()
 
 # ---------------------------------------------------------------- simulation
 def simulate(kind, patients, cases, args, out_dir):
@@ -137,13 +185,14 @@ def simulate(kind, patients, cases, args, out_dir):
         "illness_end_day": args.illness_end, "reduction": args.reduction, "rat_multiplier": 1.0,
         "ramp_fraction": RAMP_FRACTION, "mode": "sensitivity", "seed": args.seed, "meals": MEALS,
         "false_meals": false_meals(kind),
+        "false_meal_rule": FALSE_MEAL_RULES.get(kind),
         "isf_lambda_day": LAMBDA_DAY,
         "patients": sorted(set(old.get("patients", [])) | set(patients)),
         "cases": sorted(set(old.get("cases", [])) | set(cases)),
         "run_at": datetime.now().isoformat(timespec="seconds"),
     }
     for k in ("days", "illness_start_day", "illness_end_day", "reduction", "seed", "isf_lambda_day",
-              "false_meals"):
+              "false_meals", "false_meal_rule"):
         if k in old and old[k] != json.loads(json.dumps(meta[k])):
             raise ValueError(f"{mpath} was made with {k} = {old[k]}, this run has {meta[k]}; "
                              "use the same settings or another --out-dir")
@@ -178,7 +227,12 @@ def simulate(kind, patients, cases, args, out_dir):
 
             obs, reward, done, info = env.reset()
             truth = []
+            rule = (FalseMealRule(FALSE_MEAL_RULES[kind], [h for h, _ in scenario.meal_schedule])
+                    if kind in FALSE_MEAL_RULES else None)
             while env.time < START + timedelta(days=args.days):
+                hour = (env.time - START).total_seconds() / 3600
+                if rule is not None and rule(hour, obs.CGM):   # announced in the coming step
+                    scenario.announce(env.time, FALSE_MEAL_G)
                 s, intensity = true_factor(scenario, env.time, args.reduction)
                 prm["Vmx"], prm["kp3"] = base["Vmx"] * s, base["kp3"] * s
                 truth.append((env.time, s, intensity, prm["Vmx"], prm["kp3"], prm["p2u"], prm["f"]))
@@ -213,6 +267,10 @@ def metrics_table(ax, metrics):
     cells of the table, so the table fills the width of the axes (= the plots above)."""
     cols = ["period", "controller", "TIR 70-180 [%]", "TBR <70 [%]", "TAR >180 [%]", "mean Risk [-]"]
     widths = [0.10, 0.26, 0.16, 0.16, 0.16, 0.16]       # fractions of the axes width, sum 1
+    n_false = "n_false_meals" in metrics and metrics["n_false_meals"].sum() > 0
+    if n_false:                                          # scenarios with false meals: count per period
+        cols.append("false meals")
+        widths = [0.10, 0.24, 0.14, 0.13, 0.13, 0.13, 0.13]
     cells, colours, groups = [], [], []
     periods = list(PERIODS)
     # the illness shading of the plots (ILLNESS_COLOUR at ILLNESS_ALPHA on white) as an opaque
@@ -227,8 +285,7 @@ def metrics_table(ax, metrics):
             r = r.iloc[0]
             crash = " *" if r["crashed"] else ""
             cells.append([f"{pname} illness" if first else "", label + crash,
-                          f"{r['TIR70_180']:.1f}", f"{r['TBR70']:.1f}", f"{r['TAR180']:.1f}",
-                          f"{r.get('mean_Risk', np.nan):.2f}"])
+                          f"{r['TIR70_180']:.1f}", f"{r['TBR70']:.1f}", f"{r['TAR180']:.1f}", f"{r.get('mean_Risk', np.nan):.2f}"] + ([f"{r['n_false_meals']:d}"] if n_false else []))
             colours.append(colour)
             groups.append(g)
             first = False
@@ -269,18 +326,34 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
                        label=f"{label}")
     for y in (70, 180):
         ax[0].axhline(y, color="tab:green", ls="--", lw=0.8)
-    if meta.get("false_meals"):
-        fm = np.array([h for h, _ in meta["false_meals"]]) / 24.0
-        ax[0].plot(fm, np.full(len(fm), 0.03), "^", color="tab:orange", ms=6,
-                   transform=ax[0].get_xaxis_transform(),            # x in days, y at the bottom edge
-                   label=f"false meal announced ({meta['false_meals'][0][1]:g} g, not eaten)")
+    fm = {c: false_meal_hours(runs[c][0]) for c in CASE_STYLE if c in runs}
+    if any(len(v) for v in fm.values()):
+        g = f"{FALSE_MEAL_G:g} g" if not meta.get("false_meals") else f"{meta['false_meals'][0][1]:g} g"
+        if all(np.array_equal(v, next(iter(fm.values()))) for v in fm.values()):   # same in every case
+            v = next(iter(fm.values()))
+            ax[0].plot(v / 24, np.full(len(v), 0.03), "^", color="tab:orange", ms=6,
+                       transform=ax[0].get_xaxis_transform(),        # x in days, y at the bottom edge
+                       label=f"false meal announced ({g}, not eaten)")
+        else:                                                         # per controller (rule scenarios)
+            for i, (c, v) in enumerate(fm.items()):
+                ax[0].plot(v / 24, np.full(len(v), 0.03 + 0.045 * i), "^", color=CASE_STYLE[c][1], ms=7,
+                           transform=ax[0].get_xaxis_transform(),    # one row per controller, its colour
+                           label=f"false meal ({g}, not eaten), {CASE_STYLE[c][0]}: {len(v)}")
     ax[0].set_ylabel("BGL [mg/dL]")
     title = "illness"
     if meta.get("false_meals"):
-        h0 = meta["false_meals"][0][0]
-        when = f"day {int(h0 // 24)}, {int(h0 % 24):02d}:{round(h0 % 1 * 60):02d}"
-        title += (f" with a false meal ({when})" if len(meta["false_meals"]) == 1
-                  else f" with {len(meta['false_meals'])} false meals (first: {when})")
+        hours = [h for h, _ in meta["false_meals"]]
+        clock = lambda h: f"{int(h % 24):02d}:{round(h % 1 * 60):02d}"
+        days = ", ".join(str(int(h // 24)) for h in hours)
+        if len({clock(h) for h in hours}) == 1:              # same time every day
+            title += (f" with a false meal at {clock(hours[0])} on day{'s' if len(hours) > 1 else ''} {days}")
+        else:
+            title += " with false meals on " + ", ".join(f"day {int(h // 24)} {clock(h)}" for h in hours)
+    elif meta.get("false_meal_rule"):
+        r = meta["false_meal_rule"]
+        title += (f" with false meals when CGM \u2265 {r['cgm_min']:g} mg/dL for \u2265 {r['high_for_h']:g} h "
+                  f"(days {r['days'][0]:g}-{r['days'][1] - 1:g}, {r['awake'][0]:02.0f}-{r['awake'][1]:02.0f} h, "
+                  f"\u2265 {r['between_h']:g} h apart)")
     ax[0].set_title(f"{patient}: {title}")
     ax[0].legend(loc="upper right", fontsize=8)
     plt.setp(ax[0].get_xticklabels(), visible=False)
@@ -317,6 +390,10 @@ def analyze(kind, patients, out_dir):
             print(f"[{kind}] no results for {patient}")
             continue
         prows = [r for c, run in runs.items() for r in period_rows(patient, c, run[0], periods)]
+        for r in prows:                                   # false meals announced in the period
+            a, b = periods[r["period"]]
+            fh = false_meal_hours(runs[r["case"]][0])
+            r["n_false_meals"] = int(((fh >= 24 * a) & (fh < 24 * b)).sum())
         rows += prows
         plot_patient(patient, kind, runs, pd.DataFrame(prows), meta, pdir)
     metrics = pd.DataFrame(rows)
