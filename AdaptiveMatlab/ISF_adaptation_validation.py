@@ -46,7 +46,8 @@ OUTPUT (per patient and case, in --out-dir; file names carry the case suffix):
   <patient>_truth.csv      true factor s(t) and the patient parameters per step
   <patient>_isf.csv        controller ISF log, one row per midnight
                            [step, ISF_day, ISF, sum_phi2, n_samples]; empty without ISF update
-  metadata.json            settings and controller commit (written by every run)
+  metadata.json            settings and controller commit
+  <patient>/                 one folder per patient containing its CSVs and plots
 """
 from __future__ import annotations
 
@@ -54,6 +55,7 @@ import argparse
 import json
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -61,13 +63,16 @@ import numpy as np
 import pandas as pd
 
 # ================================================================ SELECTION
-# Comment lines in or out to choose what is simulated. --patients / --cases on
-# the command line override these lists.
-PATIENTS = [
-    #"child#001",
-    #"adolescent#001",
-    "adult#001",
+# Comment/uncomment the assignment below to run all patients or a subset.
+# --patients on the command line overrides this selection.
+ALL_PATIENTS = [
+    *(f"adult#{i:03d}" for i in range(1, 11)),
+    *(f"adolescent#{i:03d}" for i in range(1, 11)),
+    *(f"child#{i:03d}" for i in range(1, 11)),
 ]
+PATIENTS = ALL_PATIENTS
+# PATIENTS = ["adult#001"]
+# PATIENTS = ["child#001", "adolescent#001", "adult#001"]
 CASES_TO_RUN = [
     "illness",              # 780G, illness, ISF adapted
     #"no_illness",           # 780G, no illness, ISF adapted
@@ -83,7 +88,7 @@ LAMBDA_DAYS = [
 
 SIMGLUCOSE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIMGLUCOSE_ROOT))
-OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "ISF_adaptation_validation" /"fuzzy_logic_bolusbasal"
+OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "fuzzylogic" /"only_illness_with_full780G"
 
 DAYS = 17
 ILLNESS_START_DAY = 7
@@ -153,6 +158,8 @@ def simulate(patients, cases, args, out_dir, lambda_day):
         source = controller_source(repo)
         print(f"controller {repo_url} {source}")
 
+    started_at = datetime.now()
+    started_clock = time.perf_counter()
     out_dir.mkdir(parents=True, exist_ok=True)
     mpath = out_dir / "metadata.json"
     old = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {}
@@ -163,7 +170,7 @@ def simulate(patients, cases, args, out_dir, lambda_day):
         "isf_lambda_day": lambda_day,
         "patients": sorted(set(old.get("patients", [])) | set(patients)),
         "cases": sorted(set(old.get("cases", [])) | set(cases)),
-        "run_at": datetime.now().isoformat(timespec="seconds"),
+        "run_at": started_at.isoformat(timespec="seconds"),
     }
     for k in ("days", "illness_start_day", "illness_end_day", "reduction", "mode", "seed", "isf_lambda_day"):
         if k in old and old[k] != meta[k]:
@@ -179,8 +186,16 @@ def simulate(patients, cases, args, out_dir, lambda_day):
     mpath.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     engine = start_engine(args.backend, str(repo)) if need_matlab else None
+    patient_dirs = []
     try:
         for patient, case in [(p, c) for p in patients for c in cases]:
+            patient_dir = out_dir / patient
+            patient_dir.mkdir(parents=True, exist_ok=True)
+            (patient_dir / "metadata.json").write_text(
+                json.dumps({**meta, "patients": [patient]}, indent=2), encoding="utf-8"
+            )
+            if patient_dir not in patient_dirs:
+                patient_dirs.append(patient_dir)
             ill = case != "no_illness"
             adapt = case in ("illness", "no_illness")        # 780G with midnight ISF update
             reduction = args.reduction if ill else 1.0
@@ -214,9 +229,9 @@ def simulate(patients, cases, args, out_dir, lambda_day):
             for k, v in base.items():                       # leave the patient object as it was
                 prm[k] = v
 
-            env.show_history().to_csv(out_dir / f"{name}.csv")
+            env.show_history().to_csv(patient_dir / f"{name}.csv")
             pd.DataFrame(truth, columns=["Time", "s_true", "intensity", "Vmx", "kp3", "p2u", "f"]
-                         ).to_csv(out_dir / f"{name}_truth.csv", index=False)
+                         ).to_csv(patient_dir / f"{name}_truth.csv", index=False)
             if adapt:
                 isf = state_array(ctrl.controller_state(), "isfLog")
                 if isf is None:
@@ -226,10 +241,26 @@ def simulate(patients, cases, args, out_dir, lambda_day):
             else:
                 isf = np.zeros((0, len(ISF_COLUMNS)))        # no midnight update: empty log
             pd.DataFrame(isf.reshape(-1, len(ISF_COLUMNS)), columns=ISF_COLUMNS
-                         ).to_csv(out_dir / f"{name}_isf.csv", index=False)
+                         ).to_csv(patient_dir / f"{name}_isf.csv", index=False)
     finally:
         if engine is not None:
             engine.close()
+
+    from ISF_adaptation_plot import analyze
+    for patient_dir in patient_dirs:
+        patient = patient_dir.name
+        if (patient_dir / f"{patient}.csv").exists():
+            print(f"Plotting {patient} -> {patient_dir}")
+            analyze([patient], patient_dir)
+
+    finished_at = datetime.now()
+    duration_seconds = time.perf_counter() - started_clock
+    meta.update({
+        "finished_at": finished_at.isoformat(timespec="seconds"),
+        "duration_seconds": round(duration_seconds, 3),
+    })
+    mpath.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    print(f"Completed {out_dir} in {duration_seconds / 60:.2f} minutes")
 
 
 def main():
@@ -258,7 +289,7 @@ def main():
         out_dir = base_dir / f"lambda_{lam}"
         print(f"=== ISFLambdaDay {lam} -> {out_dir}")
         simulate(patients, cases, args, out_dir, lam)
-    print(f"done; compare: python AdaptiveMatlab/ISF_lambda_compare_plot.py --base-dir \"{base_dir}\"")
+    print(f"done; patient results and plots are under \"{base_dir}\"")
 
 
 if __name__ == "__main__":

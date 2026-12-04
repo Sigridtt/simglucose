@@ -8,19 +8,34 @@ Panels
 Optionally, a worked example (EXAMPLE = (BGL, rate)) is marked in all panels;
 EXAMPLE = None (default) gives the general figure without a specific point.
 
-The numbers mirror fuzzylogic_basal.m and cfg.FuzzyBasal in
-adaptiveController780G.m (local branch local/ifb-fuzzy-basal). Edit P below
-if you change them there.
+Output (simglucose_results/fuzzylogic/):
+  fuzzy_rules_all.png/.pdf          all four panels in one figure
+  fuzzy_rules_a_bgl_sets.png/.pdf   (a)
+  fuzzy_rules_b_rate_sets.png/.pdf  (b)
+  fuzzy_rules_c_rule_table.png/.pdf (c)
+  fuzzy_rules_d_factor_map.png/.pdf (d)
 
-Usage:  python plot_fuzzy_basal.py            -> shows the figure
-        python plot_fuzzy_basal.py out.png    -> also saves it
+The numbers mirror fuzzylogic_basal.m and cfg.FuzzyBasal in
+adaptiveController780G.m (AdaptiveControllerMatLab, branch IFB). Edit P below
+if you change them there. Rule 10 (no Auto Basal increase when BGL < 8 mmol/L
+and falling) depends on the previous sample, so it is noted in panel (c) but
+cannot be drawn on the BGL x rate map.
+
+Usage:  python AdaptiveMatlab/fuzzyrules.py          -> saves the figures
+        python AdaptiveMatlab/fuzzyrules.py --show   -> also shows them
 """
 import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
+
+SIMGLUCOSE_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "fuzzylogic"
+FORMATS = ("png", "pdf")                    # png for viewing, pdf (vector) for LaTeX
+DPI = 200
 
 # ---- parameters (same as cfg.FuzzyBasal defaults) ----
 P = dict(
@@ -29,6 +44,7 @@ P = dict(
     Rules=np.array([[0.0, 0.5, 1.0],        # BGL Low : Falling Steady Rising
                     [0.5, 1.0, 1.0],        # BGL Mid
                     [0.7, 1.0, 1.0]]),      # BGL High
+    NoIncreaseLowFalling=True,              # rule 10
 )
 EXAMPLE = None                              # e.g. (6.0, -0.25) to mark a worked example (BGL, rate)
 
@@ -38,6 +54,7 @@ SEQ = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366
 CMAP = LinearSegmentedColormap.from_list("seq_blue", SEQ)   # factor 0 (light) -> 1 (dark)
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#d9d8d4"
 HARD = "#bdbcb8"                            # "no insulin" areas
+BG = "#fcfcfb"                              # figure background
 
 
 # ---- fuzzy logic, line by line as fuzzylogic_basal.m ----
@@ -70,7 +87,9 @@ def factor(b, s):
     return float(np.clip((W * P["Rules"]).sum() / W.sum(), 0, 1))
 
 
+# ---- drawing helpers ----
 def style(ax, title):
+    ax.set_facecolor(BG)
     ax.set_title(title, loc="left", color=INK, fontsize=11, fontweight="bold")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
@@ -81,29 +100,36 @@ def style(ax, title):
     ax.yaxis.label.set_color(INK2)
 
 
-def membership_panel(ax, x, mu_fun, names, peaks, hard_lim, hard_side, xlabel, ex_val, title):
+def example():
+    return EXAMPLE if EXAMPLE is not None else (None, None)
+
+
+def ex_txt(name, v):
+    return f"   (example {name} = {v:g})" if v is not None else ""
+
+
+def membership_panel(ax, x, mu_fun, names, peaks, hard_lim, xlabel, ex_val, title):
     M = np.array([mu_fun(v) for v in x])
     lo, hi = x[0], x[-1]
-    hx = (lo, hard_lim) if hard_side == "left" else (hard_lim, hi)
-    ax.axvspan(*hx, color=HARD, alpha=0.35, lw=0, hatch="//", ec="white")
-    ax.text(np.mean(hx), 1.08, "hard limit:\nno insulin", ha="center", va="bottom",
+    ax.axvspan(lo, hard_lim, color=HARD, alpha=0.35, lw=0, hatch="//", ec="white")
+    ax.text((lo + hard_lim) / 2, 1.08, "hard limit:\nno insulin", ha="center", va="bottom",
             fontsize=8, color=INK2)
     for i, (n, pk) in enumerate(zip(names, peaks)):
         m = M[:, i].copy()
-        m[(x < hard_lim) if hard_side == "left" else (x <= hard_lim)] = np.nan
+        m[x < hard_lim] = np.nan
         ax.plot(x, m, color=SERIES[i], lw=2, label=n)
         ax.annotate(n, (pk, 1.0), xytext=(0, 6), textcoords="offset points",
                     ha="center", fontsize=9, color=INK)          # direct label, text ink
-    mu_ex = mu_fun(ex_val) if ex_val is not None else np.zeros(3)
     if ex_val is not None:
         ax.axvline(ex_val, color=INK2, lw=1, ls="--")
-    firing = [i for i, m in enumerate(mu_ex) if m > 0]
-    for n_i, i in enumerate(firing):
-        m = mu_ex[i]
-        ax.plot(ex_val, m, "o", ms=8, color=SERIES[i], mec="white", mew=2, zorder=5)
-        dy = 0 if len(firing) == 1 else (9 if n_i == 0 else -9)    # keep equal values apart
-        ax.annotate(f"{names[i]} = {m:.2f}", (ex_val, m), xytext=(8, dy),
-                    textcoords="offset points", va="center", fontsize=8.5, color=INK)
+        mu_ex = mu_fun(ex_val)
+        firing = [i for i, m in enumerate(mu_ex) if m > 0]
+        for n_i, i in enumerate(firing):
+            m = mu_ex[i]
+            ax.plot(ex_val, m, "o", ms=8, color=SERIES[i], mec="white", mew=2, zorder=5)
+            dy = 0 if len(firing) == 1 else (9 if n_i == 0 else -9)    # keep equal values apart
+            ax.annotate(f"{names[i]} = {m:.2f}", (ex_val, m), xytext=(8, dy),
+                        textcoords="offset points", va="center", fontsize=8.5, color=INK)
     ax.set_xlim(lo, hi)
     ax.set_ylim(0, 1.35)
     ax.set_yticks([0, 0.5, 1])
@@ -114,27 +140,23 @@ def membership_panel(ax, x, mu_fun, names, peaks, hard_lim, hard_side, xlabel, e
     style(ax, title)
 
 
-def main():
-    fig, axes = plt.subplots(2, 2, figsize=(13, 9.5), facecolor="#fcfcfb")
-    for ax in axes.flat:
-        ax.set_facecolor("#fcfcfb")
-    bex, sex = EXAMPLE if EXAMPLE is not None else (None, None)
-    ex_txt = lambda name, v: f"   (example {name} = {v:g})" if v is not None else ""
+# ---- the four panels ----
+def panel_bgl(ax, title="BGL sets"):
+    bex, _ = example()
+    membership_panel(ax, np.linspace(0, 27, 1081), mu_bgl, ["Low", "Mid", "High"],
+                     [P["BGLLow"], P["BGLMid"], P["BGLHigh"]], P["BGLLow"],
+                     "BGL [mmol/L]", bex, title + ex_txt("BGL", bex))
 
-    # (a) BGL memberships
-    membership_panel(axes[0, 0], np.linspace(0, 27, 1081), mu_bgl,
-                     ["Low", "Mid", "High"], [P["BGLLow"], P["BGLMid"], P["BGLHigh"]],
-                     P["BGLLow"], "left", "BGL [mmol/L]", bex,
-                     "(a) BGL sets" + ex_txt("BGL", bex))
 
-    # (b) rate memberships
-    membership_panel(axes[0, 1], np.linspace(-1.0, 1.0, 801), mu_slope,
-                     ["Falling", "Steady", "Rising"], [P["SlopeFast"], 0, P["SlopeRise"]],
-                     P["SlopeFast"], "left", "BGL rate [mmol/L/5min]", sex,
-                     "(b) Rate sets" + ex_txt("rate", sex))
+def panel_rate(ax, title="Rate sets"):
+    _, sex = example()
+    membership_panel(ax, np.linspace(-1.0, 1.0, 801), mu_slope, ["Falling", "Steady", "Rising"],
+                     [P["SlopeFast"], 0, P["SlopeRise"]], P["SlopeFast"],
+                     "BGL rate [mmol/L/5min]", sex, title + ex_txt("rate", sex))
 
-    # (c) rule table
-    ax = axes[1, 0]
+
+def panel_rules(ax, title="Rule table: Auto Basal factor"):
+    bex, sex = example()
     R = P["Rules"]
     W = np.outer(mu_bgl(bex), mu_slope(sex)) if EXAMPLE is not None else np.zeros((3, 3))
     ax.imshow(R, cmap=CMAP, vmin=0, vmax=1, origin="upper")
@@ -142,7 +164,8 @@ def main():
         for j in range(3):
             num = 3 * i + j + 1
             dark = R[i, j] > 0.55
-            txt = f"Rule {num}\n× {R[i, j]:g}\n({(R[i, j] - 1) * 100:+.0f} %)"
+            r10 = "†" if (P["NoIncreaseLowFalling"] and i <= 1 and j <= 1 and not (i == 1 and j == 1)) else ""
+            txt = f"Rule {num}{r10}\n× {R[i, j]:g}\n({(R[i, j] - 1) * 100:+.0f} %)"
             ax.text(j, i, txt, ha="center", va="center", fontsize=10,
                     color="white" if dark else INK)
             if W[i, j] > 0:
@@ -151,34 +174,38 @@ def main():
                 ax.text(j + 0.44, i + 0.44, f"w = {W[i, j]:.2f}", ha="right", va="bottom",
                         fontsize=8, color="white" if dark else INK)
     for v in (0.5, 1.5):
-        ax.axhline(v, color="#fcfcfb", lw=2)
-        ax.axvline(v, color="#fcfcfb", lw=2)
+        ax.axhline(v, color=BG, lw=2)
+        ax.axvline(v, color=BG, lw=2)
     ax.set_xticks(range(3), ["Falling\n(−0.5 … 0)", "Steady\n(−0.5 … 0.5)", "Rising\n(0 … ≥0.5)"])
     ax.set_yticks(range(3), ["Low\n(4.5 … 8)", "Mid\n(4.5 … 25)", "High\n(8 … ≥25)"])
     ax.set_xlabel("BGL rate set [mmol/L/5min]")
     ax.set_ylabel("BGL set [mmol/L]")
-    style(ax, "(c) Rule table: Auto Basal factor")
+    style(ax, title)
     for s in ax.spines.values():
         s.set_visible(False)
     note = ("Rule strength w = BGL degree × rate degree; "
             "factor = Σ(w · rule value) / Σw.\n"
             "Hard limits (BGL < 4.5 or rate ≤ −0.5) give factor 0 before the table.")
+    if P["NoIncreaseLowFalling"]:
+        note += ("\n† Rule 10: BGL < 8 and rate < 0 → Auto Basal may not exceed the\n"
+                 "   previous sample's Auto Basal (applied after rules 1–9).")
     if EXAMPLE is not None:
-        f_ex = factor(bex, sex)
         terms = " + ".join(f"{W[i, j]:.2f}·{R[i, j]:g}" for i in range(3) for j in range(3) if W[i, j] > 0)
-        note = (f"Example: factor = ({terms}) / {W.sum():.2f} = {f_ex:.2f}; "
+        note = (f"Example: factor = ({terms}) / {W.sum():.2f} = {factor(bex, sex):.2f}; "
                 "orange boxes = rules that fire.\n" + note)
     ax.annotate(note, (0, -0.30), xycoords="axes fraction", fontsize=8.5, color=INK2, va="top")
 
-    # (d) factor map
-    ax = axes[1, 1]
+
+def panel_map(ax, fig, title="Resulting Auto Basal factor"):
+    bex, sex = example()
     bg = np.linspace(0, 25, 501)
     sl = np.linspace(-2, 2, 401)
     F = np.array([[factor(b, s) for b in bg] for s in sl])
     hard = np.array([[(b < P["BGLLow"]) or (s <= P["SlopeFast"]) for b in bg] for s in sl])
     Fm = np.ma.masked_where(hard, F)
     ax.add_patch(Rectangle((0, -2), 25, 4, color=HARD, alpha=0.35, lw=0, hatch="//", ec="white"))
-    im = ax.pcolormesh(bg, sl, Fm, cmap=CMAP, vmin=0, vmax=1, shading="auto")
+    im = ax.pcolormesh(bg, sl, Fm, cmap=CMAP, vmin=0, vmax=1, shading="auto",
+                       rasterized=True)                # keeps the pdf small; axes and text stay vector
     cs = ax.contour(bg, sl, Fm, levels=[0.25, 0.5, 0.75, 0.95], colors="white", linewidths=1)
     ax.clabel(cs, fmt="%.2f", fontsize=8)
     for txt, (x, y) in [("No insulin", (2.25, 1.0)), ("No insulin", (2.25, -1.25)),
@@ -188,8 +215,8 @@ def main():
         ax.plot(bex, sex, "o", ms=9, color=SERIES[1], mec="white", mew=2, zorder=5)
         ax.annotate(f"example: factor {factor(bex, sex):.2f}", (bex, sex), xytext=(11, 1.4),
                     textcoords="data", fontsize=8.5, color=INK,
-                    bbox=dict(boxstyle="round,pad=0.25", fc="#fcfcfb", ec="none"),
-                    arrowprops=dict(arrowstyle="-", color="#fcfcfb", lw=1))
+                    bbox=dict(boxstyle="round,pad=0.25", fc=BG, ec="none"),
+                    arrowprops=dict(arrowstyle="-", color=BG, lw=1))
     for v in (P["BGLLow"], P["BGLMid"]):
         ax.axvline(v, color=INK2, lw=0.6, ls=":")
     for v in (P["SlopeFast"], 0, P["SlopeRise"]):
@@ -200,18 +227,56 @@ def main():
     ax.set_yticks([-2, -1, -0.5, 0, 0.5, 1, 2])
     ax.set_xlabel("BGL [mmol/L]")
     ax.set_ylabel("BGL rate [mmol/L/5min]")
-    style(ax, "(d) Resulting Auto Basal factor")
+    style(ax, title)
     cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
     cb.set_label("Auto Basal factor (1 = unchanged, 0 = suspended)", color=INK2, fontsize=9)
     cb.ax.tick_params(colors=INK2, labelsize=8)
     cb.outline.set_visible(False)
 
+
+# ---- figures ----
+def save(fig, name):
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    for ext in FORMATS:
+        path = OUTPUT_DIR / f"{name}.{ext}"
+        fig.savefig(path, dpi=DPI, facecolor=fig.get_facecolor(), bbox_inches="tight")
+        print(f"saved {path}")
+
+
+def figure_all():
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9.5), facecolor=BG)
+    panel_bgl(axes[0, 0], "(a) BGL sets")
+    panel_rate(axes[0, 1], "(b) Rate sets")
+    panel_rules(axes[1, 0], "(c) Rule table: Auto Basal factor")
+    panel_map(axes[1, 1], fig, "(d) Resulting Auto Basal factor")
     fig.suptitle("Fuzzy scaling of the Auto Basal (adaptiveController780G, fuzzylogic_basal.m)",
                  x=0.01, ha="left", fontsize=13, color=INK)
     fig.tight_layout(rect=(0, 0.02, 1, 0.97), h_pad=4)
-    if len(sys.argv) > 1:
-        fig.savefig(sys.argv[1], dpi=200, facecolor=fig.get_facecolor())
-    plt.show()
+    save(fig, "fuzzy_rules_all")
+    return fig
+
+
+def figure_single(name, draw, size):
+    fig, ax = plt.subplots(figsize=size, facecolor=BG)
+    draw(fig, ax)
+    fig.tight_layout()
+    save(fig, name)
+    return fig
+
+
+def main():
+    figs = [
+        figure_all(),
+        figure_single("fuzzy_rules_a_bgl_sets", lambda f, a: panel_bgl(a), (6.5, 4.2)),
+        figure_single("fuzzy_rules_b_rate_sets", lambda f, a: panel_rate(a), (6.5, 4.2)),
+        figure_single("fuzzy_rules_c_rule_table", lambda f, a: panel_rules(a), (6.0, 6.0)),
+        figure_single("fuzzy_rules_d_factor_map", lambda f, a: panel_map(a, f), (7.0, 5.0)),
+    ]
+    if "--show" in sys.argv:
+        plt.show()
+    else:
+        for f in figs:
+            plt.close(f)
 
 
 if __name__ == "__main__":

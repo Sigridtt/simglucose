@@ -52,6 +52,9 @@ class T1DSimEnv(object):
         bolus = self.pump.bolus(action.bolus)
         insulin = basal + bolus
         CHO = patient_action.meal
+        # Carbs announced to the controller. Scenarios without an
+        # "announced" field announce exactly what is eaten.
+        self._announced = getattr(patient_action, "announced", CHO)
         patient_mdl_act = Action(insulin=insulin, CHO=CHO)
 
         # State update
@@ -68,6 +71,7 @@ class T1DSimEnv(object):
         action is a namedtuple with keys: basal, bolus
         """
         CHO = 0.0
+        announced = 0.0
         basal = 0.0
         bolus = 0.0
         insulin = 0.0
@@ -78,6 +82,7 @@ class T1DSimEnv(object):
             # Compute moving average as the sample measurements
             tmp_CHO, tmp_insulin, tmp_BG, tmp_CGM, tmp_basal, tmp_bolus = self.mini_step(action)
             CHO += tmp_CHO / self.sample_time
+            announced += self._announced / self.sample_time
             basal += tmp_basal / self.sample_time
             bolus += tmp_bolus / self.sample_time
             insulin += tmp_insulin / self.sample_time
@@ -90,6 +95,7 @@ class T1DSimEnv(object):
 
         # Record current action
         self.CHO_hist.append(CHO)
+        self.CHO_announced_hist.append(announced)
         self.basal_hist.append(basal)
         self.bolus_hist.append(bolus)
         self.insulin_hist.append(insulin)
@@ -115,7 +121,9 @@ class T1DSimEnv(object):
             done=done,
             sample_time=self.sample_time,
             patient_name=self.patient.name,
-            meal=CHO,
+            #meal=CHO, #no longer valid when announced meals might be different from eaten
+            meal=announced,      # what the controller is told (g/min)
+            meal_eaten=CHO,      # what the patient ate (g/min), not for the controller
             patient_state=self.patient.state,
             time=self.time,
             bg=BG,
@@ -139,6 +147,7 @@ class T1DSimEnv(object):
         self.LBGI_hist = [LBGI]
         self.HBGI_hist = [HBGI]
         self.CHO_hist = []
+        self.CHO_announced_hist = []
         self.basal_hist = []
         self.bolus_hist = []
         self.insulin_hist = []
@@ -158,6 +167,7 @@ class T1DSimEnv(object):
             sample_time=self.sample_time,
             patient_name=self.patient.name,
             meal=0,
+            meal_eaten=0,
             patient_state=self.patient.state,
             time=self.time,
             bg=self.BG_hist[0],
@@ -187,6 +197,7 @@ class T1DSimEnv(object):
         df["BG"] = pd.Series(self.BG_hist)
         df["CGM"] = pd.Series(self.CGM_hist)
         df["CHO"] = pd.Series(self.CHO_hist)
+        df["CHO_announced"] = pd.Series(self.CHO_announced_hist)
         df["basal"] = pd.Series(self.basal_hist)
         df["bolus"] = pd.Series(self.bolus_hist)
         df["insulin"] = pd.Series(self.insulin_hist)

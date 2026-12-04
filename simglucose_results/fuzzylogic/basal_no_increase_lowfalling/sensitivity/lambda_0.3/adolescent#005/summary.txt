@@ -1,0 +1,24 @@
+ISF adaptation validation, mode sensitivity, illness days 7-11, reduction 0.2, controller 1fd41c57a6cf5ce9176dbaf4dc265713ec1f7b71
+
+BG metrics per period (mg/dL, %):
+       patient             case  period  crashed  mean  min   max  TIR70_180  TBR70  TBR54  TAR180  TAR250  mean_LBGI  mean_HBGI  mean_Risk
+adolescent#005 illness_no_adapt     pre    False 156.8 67.5 298.5       70.7    0.6    0.0    28.7     6.1        0.2        5.8        6.0
+adolescent#005 illness_no_adapt illness    False 236.1 86.3 433.3       29.9    0.0    0.0    70.1    41.7        0.0       20.8       20.8
+adolescent#005 illness_no_adapt    post    False 159.9 77.1 273.4       70.5    0.0    0.0    29.5     5.9        0.1        6.1        6.2
+adolescent#005 illness_no_adapt     all    False 176.5 67.5 433.3       61.0    0.2    0.0    38.7    14.4        0.1        9.4        9.6
+adolescent#005       illness_BB     pre    False 143.9 83.9 251.2       73.8    0.0    0.0    26.2     0.7        0.4        4.7        5.1
+adolescent#005       illness_BB illness    False 239.7 83.9 419.3       20.6    0.0    0.0    79.4    41.0        0.1       21.6       21.7
+adolescent#005       illness_BB    post    False 142.4 83.9 251.1       74.0    0.0    0.0    26.0     0.7        0.4        4.6        5.1
+adolescent#005       illness_BB     all    False 165.9 83.9 419.3       61.3    0.0    0.0    38.7    10.2        0.3        8.7        9.0
+adolescent#005          illness     pre    False 157.2 67.5 302.2       70.1    0.6    0.0    29.3     6.1        0.2        5.9        6.1
+adolescent#005          illness illness    False 229.0 75.8 417.3       30.0    0.0    0.0    70.0    36.6        0.1       19.2       19.3
+adolescent#005          illness    post    False 162.3 68.2 276.9       68.9    0.8    0.0    30.4     6.7        0.2        6.5        6.6
+adolescent#005          illness     all    False 175.9 67.5 417.3       60.2    0.5    0.0    39.3    13.5        0.1        9.2        9.4
+
+ISF tracking:
+adolescent#005: ISF at illness start 1.213
+  lowest ISF_norm during/after illness 0.471 (true plateau 0.20)
+  ISF_norm at the last midnight 0.998 (true 1.00)
+  days from illness start until ISF_norm <= 0.60 (half the change): 2
+  days from illness end until ISF_norm >= 0.60: 1
+  ISF_day_norm vs mean s of the same day (days 2-17): RMSE 0.109, mean error +0.034

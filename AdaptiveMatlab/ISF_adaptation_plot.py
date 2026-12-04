@@ -52,14 +52,14 @@ from ISF_adaptation_validation import CASES, SAMPLE_MIN, SIMGLUCOSE_ROOT, SPD, S
 
 # ================================================================ SELECTION
 # Comment lines in or out. --out-dir / --patients on the command line override these.
-RESULTS = SIMGLUCOSE_ROOT / "simglucose_results" / "ISF_adaptation_validation"
-#RESULT_FOLDER = RESULTS / "0.2_reduction" / "sensitivity"
-#RESULT_FOLDER = RESULTS / "0.2_reduction_Umax_adapted" / "sensitivity"
-#RESULT_FOLDER = RESULTS / "0.2_reduction_Umax_adapted_saved6daysestimate" / "sensitivity"
-#RESULT_FOLDER = RESULTS / "0.2_reduction_allAdaptations" / "sensitivity"
-#RESULT_FOLDER = RESULTS / "0.2_reduction_allAdaptations" / "sensitivity" / "lambda_day0.6"
-#RESULT_FOLDER = RESULTS / "0.8_reduction" / "sensitivity"
-RESULT_FOLDER = RESULTS / "fuzzy_logic_bolusbasal" / "sensitivity" / "lambda_0.3"
+RESULTS = SIMGLUCOSE_ROOT / "simglucose_results"
+#RESULT_FOLDER = RESULTS / "ISF_adaptation_validation"/ "0.2_reduction" / "sensitivity"
+#RESULT_FOLDER = RESULTS / "ISF_adaptation_validation"/ "0.2_reduction_Umax_adapted" / "sensitivity"
+#RESULT_FOLDER = RESULTS / "ISF_adaptation_validation"/ "0.2_reduction_Umax_adapted_saved6daysestimate" / "sensitivity"
+#RESULT_FOLDER = RESULTS / "ISF_adaptation_validation"/ "0.2_reduction_allAdaptations" / "sensitivity"
+#RESULT_FOLDER = RESULTS / "ISF_adaptation_validation"/ "0.2_reduction_allAdaptations" / "sensitivity" / "lambda_day0.6"
+#RESULT_FOLDER = RESULTS / "ISF_adaptation_validation"/ "0.8_reduction" / "sensitivity"
+RESULT_FOLDER = RESULTS / "fuzzylogic" / "only_illness_with_full780G" /"sensitivity" / "lambda_0.3"
 
 # RESULT_FOLDER = RESULTS / "sensitivity"
 # RESULT_FOLDER = RESULTS / "loop"
