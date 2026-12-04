@@ -1,6 +1,9 @@
 from datetime import datetime, timedelta
 import json
+import os
 from pathlib import Path
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -16,6 +19,12 @@ GITHUB_CACHE = Path(tempfile.gettempdir()) / "AdaptiveControllerMatLab"
 
 
 def fetch_github_repo():
+    if (GITHUB_CACHE / ".git").exists() and subprocess.run(
+        ["git", "-C", str(GITHUB_CACHE), "rev-parse", "--git-dir"], capture_output=True
+    ).returncode != 0:
+        # The cached clone is broken (e.g. files removed by a temp-folder cleanup): clone it again.
+        print(f"cached controller clone {GITHUB_CACHE} is not a valid git repository; cloning again")
+        shutil.rmtree(GITHUB_CACHE, onerror=lambda f, p, e: (os.chmod(p, stat.S_IWRITE), f(p)))
     if not (GITHUB_CACHE / ".git").exists():
         subprocess.run(
             [
