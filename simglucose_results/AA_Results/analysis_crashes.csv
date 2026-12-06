@@ -1,0 +1,23 @@
+scenario,case,n_crashed,patients
+base,illness,5,"adolescent#002, adult#009, child#002, child#003, child#008"
+base,illness_BB,1,child#003
+base,illness_no_adapt,2,"child#003, child#008"
+base_no_illness,illness,1,child#008
+base_no_illness,illness_no_adapt,1,child#008
+false_meal_3days,illness,4,"adolescent#002, adult#009, child#003, child#008"
+false_meal_3days,illness_BB,1,child#003
+false_meal_3days,illness_no_adapt,2,"child#003, child#008"
+false_meal_cgm,illness,5,"adolescent#002, adolescent#007, adult#009, child#003, child#008"
+false_meal_cgm,illness_BB,5,"adolescent#007, adolescent#008, adult#009, child#003, child#008"
+false_meal_cgm,illness_no_adapt,3,"adolescent#007, child#003, child#008"
+false_meal_once,illness,5,"adolescent#002, adult#009, child#002, child#003, child#008"
+false_meal_once,illness_BB,1,child#003
+false_meal_once,illness_no_adapt,2,"child#003, child#008"
+overestimate_all,illness,2,"adolescent#002, child#003"
+overestimate_all,illness_BB,5,"adult#009, child#003, child#004, child#005, child#008"
+overestimate_all,illness_no_adapt,3,"adolescent#002, adult#009, child#003"
+overestimate_high,illness,4,"adolescent#002, adult#009, child#003, child#008"
+overestimate_high,illness_BB,1,child#003
+overestimate_high,illness_no_adapt,2,"child#003, child#008"
+underestimate_all,illness,1,child#008
+underestimate_all,illness_no_adapt,2,"child#006, child#008"
