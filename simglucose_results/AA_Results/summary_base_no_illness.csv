@@ -1,7 +1,7 @@
-scenario,case,period,n_patients,n_crashed,median_TIR,q1_TIR,q3_TIR,median_TAR,q1_TAR,q3_TAR,median_TAR250,q1_TAR250,q3_TAR250,median_TBR,q1_TBR,q3_TBR,median_TBR54,q1_TBR54,q3_TBR54,median_LBGI_hypo_risk,q1_LBGI_hypo_risk,q3_LBGI_hypo_risk,median_HBGI_hyper_risk,q1_HBGI_hyper_risk,q3_HBGI_hyper_risk
-base_no_illness,illness,learning (days 0-5),29,1,83.39,70.49,98.03,10.19,0.69,17.07,0.0,0.0,4.05,2.84,0.0,11.52,0.23,0.0,5.79,1.18,0.21,2.87,2.41,1.08,4.12
-base_no_illness,illness,adaptation active (days 6-16),29,1,76.96,70.45,91.79,19.95,7.54,28.66,0.0,0.0,2.46,0.0,0.0,0.88,0.0,0.0,0.09,0.11,0.03,0.17,4.93,2.64,5.84
-base_no_illness,illness_no_adapt,learning (days 0-5),29,1,83.39,70.49,98.03,10.19,0.69,17.07,0.0,0.0,4.05,2.84,0.0,11.52,0.23,0.0,5.79,1.18,0.21,2.87,2.41,1.08,4.12
-base_no_illness,illness_no_adapt,adaptation active (days 6-16),29,1,83.71,70.08,97.29,11.11,1.26,18.91,0.16,0.0,3.69,2.4,0.0,10.64,0.13,0.0,3.69,0.77,0.23,2.27,2.55,1.2,4.67
-base_no_illness,illness_BB,learning (days 0-5),30,0,87.38,70.18,98.96,4.89,0.0,12.67,0.0,0.0,0.0,0.0,0.0,15.99,0.0,0.0,3.39,0.75,0.24,3.13,1.57,0.93,2.68
-base_no_illness,illness_BB,adaptation active (days 6-16),30,0,86.46,69.1,100.0,5.21,0.0,13.02,0.0,0.0,0.0,0.0,0.0,17.8,0.0,0.0,3.39,0.89,0.28,3.41,1.54,0.74,2.58
+scenario,controller,period,n_patients,n_crashed,median_TIR,q1_TIR,q3_TIR,median_TAR,q1_TAR,q3_TAR,median_TAR250,q1_TAR250,q3_TAR250,median_TBR,q1_TBR,q3_TBR,median_TBR54,q1_TBR54,q3_TBR54,median_LBGI_hypo_risk,q1_LBGI_hypo_risk,q3_LBGI_hypo_risk,median_HBGI_hyper_risk,q1_HBGI_hyper_risk,q3_HBGI_hyper_risk
+base_no_illness,"780G, ISF adapted",learning (days 0-5),29,1,83.39,70.49,98.03,10.19,0.69,17.07,0.0,0.0,4.05,2.84,0.0,11.52,0.23,0.0,5.79,1.18,0.21,2.87,2.41,1.08,4.12
+base_no_illness,"780G, ISF adapted",adaptation active (days 6-16),29,1,76.96,70.45,91.79,19.95,7.54,28.66,0.0,0.0,2.46,0.0,0.0,0.88,0.0,0.0,0.09,0.11,0.03,0.17,4.93,2.64,5.84
+base_no_illness,"780G, ISF not adapted",learning (days 0-5),29,1,83.39,70.49,98.03,10.19,0.69,17.07,0.0,0.0,4.05,2.84,0.0,11.52,0.23,0.0,5.79,1.18,0.21,2.87,2.41,1.08,4.12
+base_no_illness,"780G, ISF not adapted",adaptation active (days 6-16),29,1,83.71,70.08,97.29,11.11,1.26,18.91,0.16,0.0,3.69,2.4,0.0,10.64,0.13,0.0,3.69,0.77,0.23,2.27,2.55,1.2,4.67
+base_no_illness,BB controller,learning (days 0-5),30,0,87.38,70.18,98.96,4.89,0.0,12.67,0.0,0.0,0.0,0.0,0.0,15.99,0.0,0.0,3.39,0.75,0.24,3.13,1.57,0.93,2.68
+base_no_illness,BB controller,adaptation active (days 6-16),30,0,86.46,69.1,100.0,5.21,0.0,13.02,0.0,0.0,0.0,0.0,0.0,17.8,0.0,0.0,3.39,0.89,0.28,3.41,1.54,0.74,2.58

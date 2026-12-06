@@ -7,6 +7,9 @@ os.chdir(RESULTS)
 df = pd.concat([pd.read_csv(f) for f in glob.glob("*/lambda_0.3/metrics_*_all_patients.csv")])
 PERIODS = ["pre", "illness", "recovery", "post"]
 CASES = ["illness", "illness_no_adapt", "illness_BB"]
+CONTROLLER = {"illness": "780G, ISF adapted",            # file suffix "case" -> controller (CASE_STYLE in
+              "illness_no_adapt": "780G, ISF not adapted",  # illness_false_meal_scenarios.py)
+              "illness_BB": "BB controller"}
 
 
 # 1) paired differences per scenario vs. its reference, only patients not crashed in both
@@ -33,14 +36,17 @@ deltas = pd.DataFrame(out)
 cols = ["scenario","reference","period","case","n_patients"]
 for k in m:
     cols += [f"mean_d_{k}", f"median_d_{k}", f"q1_d_{k}", f"q3_d_{k}", f"n_worse_{k}", f"n_better_{k}"]
-deltas = deltas[cols]
-print(deltas[["scenario","period","case","n_patients","median_d_TIR70_180",
+deltas = deltas[cols].rename(columns={"case": "controller"})
+deltas["controller"] = deltas["controller"].map(CONTROLLER)
+print(deltas[["scenario","period","controller","n_patients","median_d_TIR70_180",
               "q1_d_TIR70_180","q3_d_TIR70_180","n_worse_TIR70_180","n_better_TIR70_180"]].to_string(index=False))
 deltas.to_csv(RESULTS / "analysis_paired_deltas.csv", index=False)
 
 # 2) crashes (BG < 10 mg/dL) per scenario and case
 crashes = (df[df.crashed].groupby(["scenario","case"])["patient"]
-           .agg(n_crashed="nunique", patients=lambda x: ", ".join(sorted(set(x)))).reset_index())
+           .agg(n_crashed="nunique", patients=lambda x: ", ".join(sorted(set(x)))).reset_index()
+           .rename(columns={"case": "controller"}))
+crashes["controller"] = crashes["controller"].map(CONTROLLER)
 print(crashes.to_string(index=False))
 crashes.to_csv(RESULTS / "analysis_crashes.csv", index=False)
 
@@ -106,14 +112,14 @@ for s in ["base_no_illness", "overestimate_all", "underestimate_all"]:
                 per_period[name].append(r[name])
         for name in NO_ILLNESS_PERIODS:
             ok = pd.DataFrame(per_period[name])
-            row = {"scenario":s, "case":c, "period":name, "n_patients":len(ok), "n_crashed":n_crashed}
+            row = {"scenario":s, "controller":CONTROLLER[c], "period":name, "n_patients":len(ok), "n_crashed":n_crashed}
             for k, label in summary_metrics.items():
                 row[f"median_{label}"] = round(ok[k].median(), 2)
                 row[f"q1_{label}"] = round(ok[k].quantile(0.25), 2)
                 row[f"q3_{label}"] = round(ok[k].quantile(0.75), 2)
             rows.append(row)
     table = pd.DataFrame(rows)
-    print(table[["case","period","n_patients","n_crashed","median_TIR","median_TAR","median_TBR",
+    print(table[["controller","period","n_patients","n_crashed","median_TIR","median_TAR","median_TBR",
                  "median_LBGI_hypo_risk","median_HBGI_hyper_risk"]].to_string(index=False))
     table.to_csv(RESULTS / f"summary_{s}.csv", index=False)
 
