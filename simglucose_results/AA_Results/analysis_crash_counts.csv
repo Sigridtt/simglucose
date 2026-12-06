@@ -1,0 +1,20 @@
+scenario,controller,adaptation active (days 6-16),before illness (days 0-6),during illness (days 7-10),learning (days 0-5),recovery (day 11)
+base,BB controller,0,0,0,0,1
+base,PID-IFB adaptive,0,1,1,0,3
+base,PID-IFB nonadaptive,0,1,0,0,1
+base_no_illness,PID-IFB adaptive,0,0,0,1,0
+base_no_illness,PID-IFB nonadaptive,0,0,0,1,0
+false_meal_cgm,BB controller,0,0,1,0,4
+false_meal_cgm,PID-IFB adaptive,0,1,1,0,3
+false_meal_cgm,PID-IFB nonadaptive,0,1,0,0,2
+false_meal_once,BB controller,0,0,0,0,1
+false_meal_once,PID-IFB adaptive,0,1,1,0,3
+false_meal_once,PID-IFB nonadaptive,0,1,0,0,1
+overestimate_all,BB controller,0,0,0,5,0
+overestimate_all,PID-IFB adaptive,1,0,0,1,0
+overestimate_all,PID-IFB nonadaptive,2,0,0,1,0
+overestimate_high,BB controller,0,0,0,0,1
+overestimate_high,PID-IFB adaptive,0,1,1,0,2
+overestimate_high,PID-IFB nonadaptive,0,1,0,0,1
+underestimate_all,PID-IFB adaptive,0,0,0,1,0
+underestimate_all,PID-IFB nonadaptive,1,0,0,1,0
