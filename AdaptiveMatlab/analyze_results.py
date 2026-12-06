@@ -61,21 +61,56 @@ print(isf)
 isf.to_csv(RESULTS / "analysis_median_isf.csv", index_label="day")
 
 # 4) one CSV per scenario without illness: median [IQR] TIR, TAR, TBR, LBGI (hypo risk), HBGI (hyper risk)
-#    per controller and period, over the patients that did not crash
-summary_metrics = {"TIR70_180":"TIR", "TAR180":"TAR", "TAR250":"TAR250", "TBR70":"TBR", "TBR54":"TBR54",
-                   "mean_LBGI":"LBGI_hypo_risk", "mean_HBGI":"HBGI_hyper_risk"}
+#    per controller in two periods: learning (days 0-5) and adaptation active (days 6-16).
+#    Computed from the BG time series as ISF_adaptation_plot.period_rows: samples after each control step,
+#    runs with BG < 10 mg/dL (crash) are counted in n_crashed and left out of the medians.
+SPD = 288                                   # samples per day (5 min)
+CRASH_MGDL = 10.0
+NO_ILLNESS_PERIODS = {"learning (days 0-5)": (0, 6), "adaptation active (days 6-16)": (6, 17)}
+CASE_FILE = {"illness": "", "illness_no_adapt": "_illness_no_adapt", "illness_BB": "_illness_BB"}
+summary_metrics = {"TIR":"TIR", "TAR180":"TAR", "TAR250":"TAR250", "TBR70":"TBR", "TBR54":"TBR54",
+                   "LBGI":"LBGI_hypo_risk", "HBGI":"HBGI_hyper_risk"}
+
+
+def run_metrics(path):
+    """Metrics per period of NO_ILLNESS_PERIODS for one run; None if the run crashed."""
+    hist = pd.read_csv(path).iloc[1:]                          # after each control step
+    bg = hist["BG"].to_numpy(float)
+    if (bg < CRASH_MGDL).any():
+        return None
+    out = {}
+    for name, (a, b) in NO_ILLNESS_PERIODS.items():
+        x = bg[a * SPD:b * SPD]
+        h = hist.iloc[a * SPD:b * SPD]
+        out[name] = {"TIR": 100 * np.mean((x >= 70) & (x <= 180)),
+                     "TAR180": 100 * np.mean(x > 180), "TAR250": 100 * np.mean(x > 250),
+                     "TBR70": 100 * np.mean(x < 70), "TBR54": 100 * np.mean(x < 54),
+                     "LBGI": h["LBGI"].mean(), "HBGI": h["HBGI"].mean()}
+    return out
+
+
 for s in ["base_no_illness", "overestimate_all", "underestimate_all"]:
     rows = []
-    for c in CASES:
-        for p in PERIODS:
-            all_runs = df[(df.scenario==s)&(df.case==c)&(df.period==p)]
-            ok = all_runs[~all_runs.crashed]
-            row = {"scenario":s, "case":c, "period":p, "n_patients":len(ok),
-                   "n_crashed":int(all_runs.crashed.sum())}
-            for k, name in summary_metrics.items():
-                row[f"median_{name}"] = round(ok[k].median(), 2)
-                row[f"q1_{name}"] = round(ok[k].quantile(0.25), 2)
-                row[f"q3_{name}"] = round(ok[k].quantile(0.75), 2)
+    for c, suffix in CASE_FILE.items():
+        per_period = {name: [] for name in NO_ILLNESS_PERIODS}
+        n_crashed = 0
+        for p in pats:
+            path = Path(f"{s}/lambda_0.3/{p}/{p}{suffix}.csv")
+            if not path.exists():
+                continue
+            r = run_metrics(path)
+            if r is None:
+                n_crashed += 1
+                continue
+            for name in NO_ILLNESS_PERIODS:
+                per_period[name].append(r[name])
+        for name in NO_ILLNESS_PERIODS:
+            ok = pd.DataFrame(per_period[name])
+            row = {"scenario":s, "case":c, "period":name, "n_patients":len(ok), "n_crashed":n_crashed}
+            for k, label in summary_metrics.items():
+                row[f"median_{label}"] = round(ok[k].median(), 2)
+                row[f"q1_{label}"] = round(ok[k].quantile(0.25), 2)
+                row[f"q3_{label}"] = round(ok[k].quantile(0.75), 2)
             rows.append(row)
     table = pd.DataFrame(rows)
     print(table[["case","period","n_patients","n_crashed","median_TIR","median_TAR","median_TBR",
