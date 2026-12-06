@@ -1,0 +1,81 @@
+{
+  "scenario": "overestimate_high",
+  "days": 17,
+  "illness_start_day": 7,
+  "illness_end_day": 11,
+  "reduction": 0.2,
+  "rat_multiplier": 1.0,
+  "illness": true,
+  "announce_factor": null,
+  "ramp_fraction": 0.2,
+  "mode": "sensitivity",
+  "seed": 1,
+  "meals": [
+    [
+      7,
+      45
+    ],
+    [
+      12,
+      70
+    ],
+    [
+      18,
+      80
+    ]
+  ],
+  "false_meals": [],
+  "false_meal_rule": null,
+  "overestimate_rule": {
+    "cgm_above": 180.0,
+    "days": [
+      7,
+      11
+    ],
+    "factor": 1.5
+  },
+  "isf_lambda_day": 0.3,
+  "patients": [
+    "adolescent#001",
+    "adolescent#002",
+    "adolescent#003",
+    "adolescent#004",
+    "adolescent#005",
+    "adolescent#006",
+    "adolescent#007",
+    "adolescent#008",
+    "adolescent#009",
+    "adolescent#010",
+    "adult#001",
+    "adult#002",
+    "adult#003",
+    "adult#004",
+    "adult#005",
+    "adult#006",
+    "adult#007",
+    "adult#008",
+    "adult#009",
+    "adult#010",
+    "child#001",
+    "child#002",
+    "child#003",
+    "child#004",
+    "child#005",
+    "child#006",
+    "child#007",
+    "child#008",
+    "child#009",
+    "child#010"
+  ],
+  "cases": [
+    "illness",
+    "illness_BB",
+    "illness_no_adapt"
+  ],
+  "run_at": "2026-12-05T18:00:46",
+  "controller_repo": "https://github.com/Sigridtt/AdaptiveControllerMatLab.git",
+  "controller_commit": "73985e999c6f701f05dbc58ff01111f1cc227354",
+  "controller_branch": "IFB",
+  "controller_uncommitted_changes": false,
+  "duration_seconds": 6665.7
+}

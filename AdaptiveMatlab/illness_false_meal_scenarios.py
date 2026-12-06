@@ -2,10 +2,11 @@
 simglucose basal-bolus controller and the 780G controller with and without
 the midnight ISF adaptation.
 
-    python AdaptiveMatlab/illness_false_meal_scenarios.py                    # both scenarios, all cases
+    python AdaptiveMatlab/illness_false_meal_scenarios.py                    # all scenarios, all cases
     python AdaptiveMatlab/illness_false_meal_scenarios.py --scenarios base   # one scenario
     python AdaptiveMatlab/illness_false_meal_scenarios.py --patients adult#001 --cases illness_BB
     python AdaptiveMatlab/illness_false_meal_scenarios.py --plot-only        # figures and CSVs from saved runs
+    python AdaptiveMatlab/illness_false_meal_scenarios.py --scenarios false_meal_once --overwrite   # delete old results first
     python AdaptiveMatlab/illness_false_meal_scenarios.py --controller-repo C:/path/AdaptiveControllerMatLab
 
 SCENARIOS (same illness, meals, seed and patient as ISF_adaptation_validation.py)
@@ -16,7 +17,24 @@ SCENARIOS (same illness, meals, seed and patient as ISF_adaptation_validation.py
                     but not eaten
   false_meal_3days  scenario 2: the same false meal on each of the first three illness
                     days (7, 8, 9), not on the fourth (10)
-  The days per scenario are in FALSE_MEAL_SCENARIOS
+  false_meal_cgm    scenario 3: false meals when they are probable ("fake carbs" to get more
+                    insulin when high): FALSE_MEAL_G g whenever the CGM the patient sees is
+                    >= 200 mg/dL without a break for at least 2 h, on the illness days
+                    (7-10), awake (07-23 h), at least 2 h after the last eaten meal and 3 h
+                    after the previous false meal. The
+                    false meals therefore differ between the controllers; they are marked per
+                    controller in the figure and counted in the metrics (n_false_meals).
+  overestimate_high scenario 4: overestimation used to treat the high during the illness: on
+                    the illness days (7-10), each real meal is announced as 1.5 x what is
+                    eaten if the CGM the patient sees is above 180 mg/dL at the meal;
+                    otherwise as eaten. Marked per controller and counted (n_overestimated).
+  base_no_illness   base scenario 2: no illness (s(t) = 1), every meal announced as eaten
+  overestimate_all  overestimation stress test: no illness, every meal announced 1.5 x eaten
+  underestimate_all underestimation stress test: no illness, every meal announced 0.5 x eaten
+                    (compare both with base_no_illness). Without illness the periods keep
+                    the same days (0-6, 7-10, 11, 12-16) so all scenarios can be compared.
+  The days per scenario are in FALSE_MEAL_SCENARIOS, the rules in FALSE_MEAL_RULES and
+  OVERESTIMATE_RULES, the scenarios without illness in NO_ILLNESS_SCENARIOS
   (simglucose/simulation/false_info_scenario.py). T1DSimEnv passes the announced carbs
   to the controllers as info["meal"].
 
@@ -27,15 +45,26 @@ CASES (per scenario and patient; file suffixes as in ISF_adaptation_validation.p
 
 OUTPUT (in --out-dir/<scenario>/lambda_<lambda>/)
   <patient>/                         CSVs as ISF_adaptation_validation.py, plus
+                                     <patient>[_case]_therapy.csv: [step, CR, CF] per change
+                                     (780G controllers that log it; CF adapted by midnights.m)
   <patient>/<patient>_<scenario>.png 1) BG of the three cases (no CGM), illness marked
-                                     2) true s(t) vs relative adapted ISF
+                                     2) true s(t) vs the ISF used for the doses from day 0
+                                        (CF in the learning period, adapted after it),
+                                        relative to CF (right axis: mg/dL/U), and the
+                                        daily ISF estimates; learning period shaded
                                      3) table of TIR, TBR, TAR and mean Risk before,
-                                        during and after the illness
+                                        during the illness, in the recovery period (the
+                                        first RECOVERY_DAYS after it, shaded) and after it
   metrics_<scenario>_all_patients.csv  the same metrics (plus TBR<54, TAR>250, LBGI,
-                                     HBGI) for every patient, case and period
+                                     HBGI, number of false, over- and underestimated
+                                     meals) for
+                                     every patient, case
+                                     and period
 Metrics follow the International Consensus on Time in Range (Battelino et al.,
-Diabetes Care 2019): TIR 70-180, TBR <70 (<54), TAR >180 (>250) mg/dL. Risk is
-simglucose's risk index (LBGI + HBGI, Kovatchev et al.), averaged over the period.
+Diabetes Care 2019): TIR 70-180, TBR <70 (<54), TAR >180 (>250) mg/dL. LBGI and HBGI are
+the low and high blood glucose indices of Kovatchev et al. as computed by simglucose,
+averaged over the period (the figure shows them instead of their sum, simglucose's Risk;
+the CSV keeps all three).
 """
 from __future__ import annotations
 
@@ -54,19 +83,20 @@ import numpy as np
 import pandas as pd
 
 from ISF_adaptation_validation import (ALL_PATIENTS, CASES, DAYS, ILLNESS_END_DAY, ILLNESS_START_DAY,
-                                       ISF_COLUMNS, MEALS, RAMP_FRACTION, REDUCTION, SEED,
+                                       ISF_COLUMNS, MEALS, RAMP_FRACTION, REDUCTION, SAMPLE_MIN, SEED,
                                        SIMGLUCOSE_ROOT, SPD, START, controller_source, state_array,
                                        true_factor)
-from ISF_adaptation_plot import isf_tracking, load, period_rows
+from ISF_adaptation_plot import load, period_rows
 
 # ================================================================ SELECTION
-#PATIENTS = ALL_PATIENTS
-PATIENTS = ["adult#001"]
+PATIENTS = ALL_PATIENTS
+#PATIENTS = ["adult#001"]
 # PATIENTS = ["child#001", "adolescent#001", "adult#001"]
-SCENARIOS_TO_RUN = ["false_meal_cgm"] #"base", "false_meal_once", ,"false_meal_3days"
+SCENARIOS_TO_RUN = ["base", "false_meal_once", "false_meal_3days", "false_meal_cgm", "overestimate_high",
+                    "base_no_illness", "overestimate_all", "underestimate_all"]
 CASES_TO_RUN = ["illness", "illness_no_adapt", "illness_BB"]
 LAMBDA_DAY = 0.3                       # cfg.ISFLambdaDay, as the last full illness run
-FALSE_MEAL_HOUR = 19.0                 # hour of day, between lunch (12) and dinner (18)
+FALSE_MEAL_HOUR = 19.0                 # hour of day; 1 h after dinner (18)
 FALSE_MEAL_G = 45.0                    # g announced, not eaten
 FALSE_MEAL_SCENARIOS = {               # scenario: days with a false meal (0 = first day of the run)
     "false_meal_once": [ILLNESS_START_DAY],                            # 1: first illness day (7)
@@ -82,13 +112,30 @@ FALSE_MEAL_RULES = {                   # scenario: false meals entered when the 
         between_h=3.0,                 # at least this long after the previous false meal
     ),
 }
-TABLE_FONTSIZE = 11                    # text size of the metrics table
-ILLNESS_COLOUR, ILLNESS_ALPHA = "tab:red", 0.08   # illness shading in the plots and the table
+OVERESTIMATE_RULES = {                 # scenario: real meals announced too large when the patient is high
+    "overestimate_high": dict(         # 4: overestimation to treat the high during the illness
+        cgm_above=180.0,               # mg/dL; CGM the patient sees at the meal above this
+        days=(ILLNESS_START_DAY, ILLNESS_END_DAY),   # [from, to) day; the illness days (7-10)
+        factor=1.5,                    # announced = factor x eaten
+    ),
+}
+NO_ILLNESS_SCENARIOS = {               # scenario: announced = factor x eaten for every meal, no illness
+    "base_no_illness": 1.0,            # base scenario 2: all meals correctly estimated
+    "overestimate_all": 1.5,           # overestimation stress test
+    "underestimate_all": 0.5,          # underestimation stress test
+}
 # ==========================================================================
 
 OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "AA_Results"
-SCENARIOS = ("base", *FALSE_MEAL_SCENARIOS, *FALSE_MEAL_RULES)
-PERIODS = {"pre": "before", "illness": "during", "post": "after"}
+SCENARIOS = ("base", *FALSE_MEAL_SCENARIOS, *FALSE_MEAL_RULES, *OVERESTIMATE_RULES, *NO_ILLNESS_SCENARIOS)
+# recovery period: the first day(s) after the illness, when the patient is healthy again but the
+# adapted ISF still reflects the illness (the illness ramp ends exactly at ILLNESS_END_DAY)
+RECOVERY_DAYS = 1
+PERIODS = {"pre": "before illness", "illness": "during illness", "recovery": "recovery",
+           "post": "after illness"}                 # table labels with illness
+RECOVERY_COLOUR, RECOVERY_ALPHA = "tab:orange", 0.10   # recovery shading in the plots and the table
+LEARNING_DAYS = 6                       # cfg.AdaptationStartDays of adaptiveController780G (default)
+THERAPY_COLUMNS = ["step", "CR", "CF"]
 CASE_STYLE = {                          # case: (label, colour); colours as ISF_adaptation_plot.py
     "illness_BB": ("BB controller", "tab:brown"),
     "illness_no_adapt": ("780G, ISF not adapted", "tab:purple"),
@@ -97,6 +144,11 @@ CASE_STYLE = {                          # case: (label, colour); colours as ISF_
 
 
 # ---------------------------------------------------------------- scenarios
+def illness_reduction(kind, reduction):
+    """True factor at the illness plateau for scenario kind: 1 (no illness) for NO_ILLNESS_SCENARIOS."""
+    return 1.0 if kind in NO_ILLNESS_SCENARIOS else reduction
+
+
 def false_meals(kind):
     """[(hour since start, g)] announced but not eaten in scenario kind ([] for base)."""
     return [(24 * d + FALSE_MEAL_HOUR, FALSE_MEAL_G) for d in FALSE_MEAL_SCENARIOS.get(kind, [])]
@@ -113,10 +165,15 @@ def build_scenario(kind, days, start_day, end_day, reduction):
               target_rat_multiplier=1.0, max_glucose_offset_mmol_per_l=0.0, ramp_fraction=RAMP_FRACTION)
     if kind == "base":
         return IllnessScenario(**kw)
-    if kind in FALSE_MEAL_RULES:                         # false meals added during the run (FalseMealRule)
+    if kind in FALSE_MEAL_RULES or kind in OVERESTIMATE_RULES:   # announcements changed during the run
         return FalseInfoScenario(**kw)
+    if kind in NO_ILLNESS_SCENARIOS:                     # reduction 1 (illness_reduction): s(t) = 1
+        f = NO_ILLNESS_SCENARIOS[kind]
+        ann = build_announcements(meals, [("scale", h, f) for h, _ in meals] if f != 1.0 else [])
+        return FalseInfoScenario(**kw, announcement_schedule=ann)
     ann = build_announcements(meals, [("false_meal", h, g) for h, g in false_meals(kind)])
     return FalseInfoScenario(**kw, announcement_schedule=ann)
+
 
 class FalseMealRule:
     """Decides at each control step whether the patient enters a false meal (FALSE_MEAL_RULES).
@@ -144,15 +201,32 @@ class FalseMealRule:
         return True
 
 
-def false_meal_hours(hist):
-    """Hours since START of the false meals in a saved history (announced but not eaten).
-    Histories from before env.py recorded CHO_announced have no false meals."""
+def overestimate(rule, hour, cgm, eaten_g):
+    """Extra grams to announce for a meal of eaten_g eaten at hour (OVERESTIMATE_RULES); 0 = none."""
+    if (eaten_g > 0 and 24 * rule["days"][0] <= hour < 24 * rule["days"][1]
+            and cgm > rule["cgm_above"]):
+        return (rule["factor"] - 1.0) * eaten_g
+    return 0.0
+
+
+def announcement_errors(hist):
+    """Hours since START of the false meals (announced, nothing eaten), the overestimated
+    meals (announced more than eaten) and the underestimated meals (announced less than
+    eaten) in a saved history. Histories from before env.py recorded CHO_announced have none."""
     if "CHO_announced" not in hist:
-        return np.array([])
+        return np.array([]), np.array([]), np.array([])
     st = (hist["Time"].iloc[1] - hist["Time"].iloc[0]).total_seconds() / 60
-    extra = (hist["CHO_announced"].fillna(0) - hist["CHO"].fillna(0)) * st     # g per sample
-    t = hist.loc[extra > 1.0, "Time"]
-    return ((t - pd.Timestamp(START)).dt.total_seconds() / 3600).to_numpy()
+    eaten = hist["CHO"].fillna(0) * st                                          # g per sample
+    extra = hist["CHO_announced"].fillna(0) * st - eaten
+    hours = lambda m: ((hist.loc[m, "Time"] - pd.Timestamp(START)).dt.total_seconds() / 3600).to_numpy()
+    return (hours((extra > 1.0) & (eaten < 1.0)), hours((extra > 1.0) & (eaten >= 1.0)),
+            hours((extra < -1.0) & (eaten >= 1.0)))
+
+
+def false_meal_hours(hist):
+    """Hours since START of the false meals in a saved history (announced but not eaten)."""
+    return announcement_errors(hist)[0]
+
 
 # ---------------------------------------------------------------- simulation
 def simulate(kind, patients, cases, args, out_dir):
@@ -182,17 +256,20 @@ def simulate(kind, patients, cases, args, out_dir):
     old = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {}
     meta = {
         "scenario": kind, "days": args.days, "illness_start_day": args.illness_start,
-        "illness_end_day": args.illness_end, "reduction": args.reduction, "rat_multiplier": 1.0,
+        "illness_end_day": args.illness_end, "reduction": illness_reduction(kind, args.reduction),
+        "rat_multiplier": 1.0, "illness": kind not in NO_ILLNESS_SCENARIOS,
+        "announce_factor": NO_ILLNESS_SCENARIOS.get(kind),
         "ramp_fraction": RAMP_FRACTION, "mode": "sensitivity", "seed": args.seed, "meals": MEALS,
         "false_meals": false_meals(kind),
         "false_meal_rule": FALSE_MEAL_RULES.get(kind),
+        "overestimate_rule": OVERESTIMATE_RULES.get(kind),
         "isf_lambda_day": LAMBDA_DAY,
         "patients": sorted(set(old.get("patients", [])) | set(patients)),
         "cases": sorted(set(old.get("cases", [])) | set(cases)),
         "run_at": datetime.now().isoformat(timespec="seconds"),
     }
     for k in ("days", "illness_start_day", "illness_end_day", "reduction", "seed", "isf_lambda_day",
-              "false_meals", "false_meal_rule"):
+              "false_meals", "false_meal_rule", "overestimate_rule"):
         if k in old and old[k] != json.loads(json.dumps(meta[k])):
             raise ValueError(f"{mpath} was made with {k} = {old[k]}, this run has {meta[k]}; "
                              "use the same settings or another --out-dir")
@@ -214,7 +291,8 @@ def simulate(kind, patients, cases, args, out_dir):
             patient_dir.mkdir(parents=True, exist_ok=True)
             name = patient + CASES[case]
             print(f"[{kind}] {patient} / {case}")
-            scenario = build_scenario(kind, args.days, args.illness_start, args.illness_end, args.reduction)
+            reduction = illness_reduction(kind, args.reduction)
+            scenario = build_scenario(kind, args.days, args.illness_start, args.illness_end, reduction)
             env = T1DSimEnv(T1DPatient.withName(patient), CGMSensor.withName("GuardianRT", seed=args.seed),
                             InsulinPump.withName("Insulet"), scenario)
             if case == "illness_BB":
@@ -229,11 +307,16 @@ def simulate(kind, patients, cases, args, out_dir):
             truth = []
             rule = (FalseMealRule(FALSE_MEAL_RULES[kind], [h for h, _ in scenario.meal_schedule])
                     if kind in FALSE_MEAL_RULES else None)
+            over = OVERESTIMATE_RULES.get(kind)
             while env.time < START + timedelta(days=args.days):
                 hour = (env.time - START).total_seconds() / 3600
                 if rule is not None and rule(hour, obs.CGM):   # announced in the coming step
                     scenario.announce(env.time, FALSE_MEAL_G)
-                s, intensity = true_factor(scenario, env.time, args.reduction)
+                if over is not None:                           # meal eaten now, announced too large
+                    extra = overestimate(over, hour, obs.CGM, scenario._meal_amount(env.time))
+                    if extra > 0:
+                        scenario.announce(env.time, extra)
+                s, intensity = true_factor(scenario, env.time, reduction)
                 prm["Vmx"], prm["kp3"] = base["Vmx"] * s, base["kp3"] * s
                 truth.append((env.time, s, intensity, prm["Vmx"], prm["kp3"], prm["p2u"], prm["f"]))
                 action = ctrl.policy(obs, reward, done, **info)
@@ -253,6 +336,11 @@ def simulate(kind, patients, cases, args, out_dir):
                                        "AdaptiveControllerMatLab (branch IFB) and run again.")
             pd.DataFrame(isf.reshape(-1, len(ISF_COLUMNS)), columns=ISF_COLUMNS
                          ).to_csv(patient_dir / f"{name}_isf.csv", index=False)
+            if case != "illness_BB":                        # CF and CR used for the doses, per change
+                ther = state_array(ctrl.controller_state(), "therapyLog")
+                if ther is not None:                        # controllers from before the therapy log: none
+                    pd.DataFrame(ther.reshape(-1, len(THERAPY_COLUMNS)), columns=THERAPY_COLUMNS
+                                 ).to_csv(patient_dir / f"{name}_therapy.csv", index=False)
     finally:
         if engine is not None:
             engine.close()
@@ -262,21 +350,40 @@ def simulate(kind, patients, cases, args, out_dir):
 
 
 # ---------------------------------------------------------------- figure
-def metrics_table(ax, metrics):
-    """Rows: period x case; columns period, controller, TIR, TBR, TAR, Risk. The labels are
+TABLE_FONTSIZE = 11                    # text size of the metrics table
+ILLNESS_COLOUR, ILLNESS_ALPHA = "tab:red", 0.08   # illness shading in the plots and the table
+
+
+def metrics_table(ax, metrics, meta=None):
+    """Rows: period x case; columns period, controller, TIR, TBR, TAR, LBGI, HBGI. The labels are
     cells of the table, so the table fills the width of the axes (= the plots above)."""
-    cols = ["period", "controller", "TIR 70-180 [%]", "TBR <70 [%]", "TAR >180 [%]", "mean Risk [-]"]
-    widths = [0.10, 0.26, 0.16, 0.16, 0.16, 0.16]       # fractions of the axes width, sum 1
-    n_false = "n_false_meals" in metrics and metrics["n_false_meals"].sum() > 0
-    if n_false:                                          # scenarios with false meals: count per period
-        cols.append("false meals")
-        widths = [0.10, 0.24, 0.14, 0.13, 0.13, 0.13, 0.13]
+    cols = ["period", "controller", "TIR 70-180 [%]", "TBR <70 [%]", "TAR >180 [%]",
+            "hypo risk\nLBGI [-]", "hyper risk\nHBGI [-]"]
+    # scenarios with false or overestimated meals: their number per period
+    # (not for the stress tests, where every meal is misestimated: the title says so)
+    meta = meta or {}
+    ill = meta.get("illness", True)
+    counts = [] if meta.get("announce_factor") else \
+        [(c, name) for c, name in (("n_false_meals", "false meals"), ("n_overestimated", "overest. meals"))
+         if c in metrics and metrics[c].sum() > 0]
+    for _, name in counts:
+        cols.append(name)
+    # column widths as fractions of the axes width (sum 1), always one per column:
+    # period and controller fixed, the number columns share the rest equally
+    n_num = len(cols) - 2
+    widths = [0.10, 0.24] + [0.66 / n_num] * n_num
     cells, colours, groups = [], [], []
     periods = list(PERIODS)
     # the illness shading of the plots (ILLNESS_COLOUR at ILLNESS_ALPHA on white) as an opaque
     # colour, so that the cell borders stay black
     illness_rgb = ILLNESS_ALPHA * np.array(matplotlib.colors.to_rgb(ILLNESS_COLOUR)) + (1 - ILLNESS_ALPHA)
-    for g, (period, pname) in enumerate(PERIODS.items()):
+    d0, d1, dn = meta.get("illness_start_day", 7), meta.get("illness_end_day", 11), meta.get("days", 17)
+    d2 = d1 + RECOVERY_DAYS
+    names = PERIODS if ill else {"pre": f"days 0-{d0 - 1:g}", "illness": f"days {d0:g}-{d1 - 1:g}",
+                                 "recovery": (f"day {d1:g}" if d2 - d1 == 1 else f"days {d1:g}-{d2 - 1:g}"),
+                                 "post": f"days {d2:g}-{dn - 1:g}"}   # no illness: same days, no illness names
+    recovery_rgb = RECOVERY_ALPHA * np.array(matplotlib.colors.to_rgb(RECOVERY_COLOUR)) + (1 - RECOVERY_ALPHA)
+    for g, (period, pname) in enumerate(names.items()):
         first = True
         for case, (label, colour) in CASE_STYLE.items():
             r = metrics[(metrics["period"] == period) & (metrics["case"] == case)]
@@ -284,8 +391,10 @@ def metrics_table(ax, metrics):
                 continue
             r = r.iloc[0]
             crash = " *" if r["crashed"] else ""
-            cells.append([f"{pname} illness" if first else "", label + crash,
-                          f"{r['TIR70_180']:.1f}", f"{r['TBR70']:.1f}", f"{r['TAR180']:.1f}", f"{r.get('mean_Risk', np.nan):.2f}"] + ([f"{r['n_false_meals']:d}"] if n_false else []))
+            cells.append([pname if first else "", label + crash,
+                          f"{r['TIR70_180']:.1f}", f"{r['TBR70']:.1f}", f"{r['TAR180']:.1f}",
+                          f"{r.get('mean_LBGI', np.nan):.2f}", f"{r.get('mean_HBGI', np.nan):.2f}"]
+                         + [f"{int(r[c]):d}" for c, _ in counts])
             colours.append(colour)
             groups.append(g)
             first = False
@@ -296,28 +405,70 @@ def metrics_table(ax, metrics):
                    bbox=[0, 0, 1, 1])                   # exactly the axes area
     tab.auto_set_font_size(False)
     tab.set_fontsize(TABLE_FONTSIZE)
-    for j in range(len(cols)):                          # header
+    for j in range(len(cols)):                          # header, two lines high (LBGI/HBGI titles)
         tab[0, j].set_facecolor("#e6e6e6")
         tab[0, j].get_text().set_fontweight("bold")
+        tab[0, j].set_height(tab[0, j].get_height() * 1.8)
     for i, (colour, g) in enumerate(zip(colours, groups), start=1):
         tab[i, 0].get_text().set_fontweight("bold")
         tab[i, 1].get_text().set_color(colour)
         tab[i, 1].get_text().set_ha("left")
         tab[i, 1].PAD = 0.03
-        if periods[g] == "illness":                      # same shading as the illness in the plots
+        if ill and periods[g] in ("illness", "recovery"):   # same shading as in the plots
             for j in range(len(cols)):
-                tab[i, j].set_facecolor(illness_rgb)
+                tab[i, j].set_facecolor(illness_rgb if periods[g] == "illness" else recovery_rgb)
     if metrics["crashed"].any():
         ax.text(0.0, -0.06, "* BGL < 10 mg/dL reached; samples after it are excluded",
                 transform=ax.transAxes, fontsize=TABLE_FONTSIZE - 2, va="top")
 
 
+def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
+    """True factor s(t) and the ISF of the adapted 780G from day 0.
+
+    ISF used for the doses: CF/CF0 from <patient>_therapy.csv (controllers that adapt CF);
+    without that file the model ISF relative to its value when the adaptation starts
+    (ISF_start, first applied midnight), 1 before. Daily estimates ISF_day / ISF_start,
+    drawn at the middle of the day they describe, also in the learning period."""
+    ax.axvspan(0, LEARNING_DAYS, color="0.85", alpha=0.5, lw=0,
+               label=f"learning period (days 0-{LEARNING_DAYS - 1})")
+    ax.plot(truth["day"], truth["s_true"], color="tab:red", lw=2, label="true factor s(t)")
+    if "illness" not in runs or not len(runs["illness"][2]):
+        return
+    isf = runs["illness"][2]
+    started = isf[isf["day"] >= LEARNING_DAYS - 1e-9]
+    if not len(started):
+        return
+    isf_start = float(started["ISF"].iloc[0])
+    cf0 = None
+    tpath = out_dir / f"{patient}_therapy.csv"
+    if tpath.exists():                                  # ISF used for the doses: CF / CF0
+        ther = pd.read_csv(tpath)
+        cf0 = float(ther["CF"].iloc[0])
+        tday = (ther["step"] - 1).clip(lower=0) * SAMPLE_MIN / 1440.0
+        days, used = np.r_[tday, meta["days"]], np.r_[ther["CF"], ther["CF"].iloc[-1]] / cf0
+        label = "ISF used for the doses"
+    else:                                               # older runs: model ISF relative to ISF_start
+        days = np.r_[0.0, started["day"], meta["days"]]
+        used = np.r_[1.0, started["ISF"] / isf_start, started["ISF"].iloc[-1] / isf_start]
+        label = "model ISF / ISF at the start of the adaptation"
+    ax.step(days, used, where="post", color="tab:blue", lw=2, label=label)
+    ax.plot(isf["day"] - 0.5, isf["ISF_day"] / isf_start, "o", color="tab:orange", ms=5,
+            label="daily estimate / ISF at the start of the adaptation, at the day it describes")
+    if cf0:                                             # right axis: ISF in mg/dL/U
+        sec = ax.secondary_yaxis("right", functions=(lambda r: r * cf0, lambda v: v / cf0))
+        sec.set_ylabel("ISF used [mg/dL/U]")
+
+
 def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     d0, d1 = meta["illness_start_day"], meta["illness_end_day"]
-    fig, ax = plt.subplots(3, 1, figsize=(13, 11), gridspec_kw={"height_ratios": [1.3, 1, 1.1]})
+    fig, ax = plt.subplots(3, 1, figsize=(13, 12), gridspec_kw={"height_ratios": [1.3, 1, 1.4]})
     ax[1].sharex(ax[0])
     for a in ax[:2]:
-        a.axvspan(d0, d1, color=ILLNESS_COLOUR, alpha=ILLNESS_ALPHA, label="illness")
+        if meta.get("illness", True):
+            a.axvspan(d0, d1, color=ILLNESS_COLOUR, alpha=ILLNESS_ALPHA, label="illness")
+            a.axvspan(d1, d1 + RECOVERY_DAYS, color=RECOVERY_COLOUR, alpha=RECOVERY_ALPHA,
+                      label=("recovery (first day after the illness)" if RECOVERY_DAYS == 1
+                             else f"recovery ({RECOVERY_DAYS} days after the illness)"))
         a.grid(alpha=0.3)
     for case, (label, colour) in CASE_STYLE.items():
         if case in runs:
@@ -326,21 +477,32 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
                        label=f"{label}")
     for y in (70, 180):
         ax[0].axhline(y, color="tab:green", ls="--", lw=0.8)
-    fm = {c: false_meal_hours(runs[c][0]) for c in CASE_STYLE if c in runs}
-    if any(len(v) for v in fm.values()):
-        g = f"{FALSE_MEAL_G:g} g" if not meta.get("false_meals") else f"{meta['false_meals'][0][1]:g} g"
+    g = f"{FALSE_MEAL_G:g} g" if not meta.get("false_meals") else f"{meta['false_meals'][0][1]:g} g"
+    fac = (meta.get("overestimate_rule") or {}).get("factor")
+    for j, (what, marker) in enumerate((("false meal", "^"), ("overestimated meal", "v"))):
+        if meta.get("announce_factor"):                  # stress tests: every meal, said in the title
+            break
+        fm = {c: announcement_errors(runs[c][0])[j] for c in CASE_STYLE if c in runs}
+        if not any(len(v) for v in fm.values()):
+            continue
+        text = f"false meal ({g}, not eaten)" if j == 0 else \
+            f"meal announced {'%g x' % fac if fac else 'too large'}"
         if all(np.array_equal(v, next(iter(fm.values()))) for v in fm.values()):   # same in every case
             v = next(iter(fm.values()))
-            ax[0].plot(v / 24, np.full(len(v), 0.03), "^", color="tab:orange", ms=6,
+            ax[0].plot(v / 24, np.full(len(v), 0.03), marker, color="tab:orange", ms=6,
                        transform=ax[0].get_xaxis_transform(),        # x in days, y at the bottom edge
-                       label=f"false meal announced ({g}, not eaten)")
+                       label=text)
         else:                                                         # per controller (rule scenarios)
             for i, (c, v) in enumerate(fm.items()):
-                ax[0].plot(v / 24, np.full(len(v), 0.03 + 0.045 * i), "^", color=CASE_STYLE[c][1], ms=7,
+                ax[0].plot(v / 24, np.full(len(v), 0.03 + 0.045 * i), marker, color=CASE_STYLE[c][1], ms=7,
                            transform=ax[0].get_xaxis_transform(),    # one row per controller, its colour
-                           label=f"false meal ({g}, not eaten), {CASE_STYLE[c][0]}: {len(v)}")
+                           label=f"{text}, {CASE_STYLE[c][0]}: {len(v)}")
     ax[0].set_ylabel("BGL [mg/dL]")
-    title = "illness"
+    title = "illness" if meta.get("illness", True) else "no illness"
+    if meta.get("announce_factor") not in (None, 1.0):
+        title += f", every meal announced {meta['announce_factor']:g} x what is eaten"
+    elif meta.get("announce_factor") == 1.0:
+        title += ", every meal announced as eaten"
     if meta.get("false_meals"):
         hours = [h for h, _ in meta["false_meals"]]
         clock = lambda h: f"{int(h % 24):02d}:{round(h % 1 * 60):02d}"
@@ -351,27 +513,25 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
             title += " with false meals on " + ", ".join(f"day {int(h // 24)} {clock(h)}" for h in hours)
     elif meta.get("false_meal_rule"):
         r = meta["false_meal_rule"]
-        title += (f" with false meals when CGM \u2265 {r['cgm_min']:g} mg/dL for \u2265 {r['high_for_h']:g} h "
-                  f"(days {r['days'][0]:g}-{r['days'][1] - 1:g}, {r['awake'][0]:02.0f}-{r['awake'][1]:02.0f} h, "
+        title += (f" with false meals when CGM \u2265 {r['cgm_min']:g} mg/dL for \u2265 {r['high_for_h']:g} h (days {r['days'][0]:g}-"
+                  f"{r['days'][1] - 1:g}, {r['awake'][0]:02.0f}-{r['awake'][1]:02.0f} h, "
                   f"\u2265 {r['between_h']:g} h apart)")
+    elif meta.get("overestimate_rule"):
+        r = meta["overestimate_rule"]
+        title += (f", meals announced {r['factor']:g} x when CGM > {r['cgm_above']:g} mg/dL "
+                  f"(days {r['days'][0]:g}-{r['days'][1] - 1:g})")
     ax[0].set_title(f"{patient}: {title}")
     ax[0].legend(loc="upper right", fontsize=8)
     plt.setp(ax[0].get_xticklabels(), visible=False)
 
     truth = next(iter(runs.values()))[1]
-    ax[1].plot(truth["day"], truth["s_true"], color="tab:red", lw=2, label="true factor s(t)")
-    if "illness" in runs and len(runs["illness"][2]):
-        track, _ = isf_tracking(runs["illness"][1], runs["illness"][2], meta)
-        ax[1].step(np.r_[track["day"], meta["days"]], np.r_[track["ISF_norm"], track["ISF_norm"].iloc[-1]],
-                   where="post", color="tab:blue", lw=2, label="adapted ISF / ISF(illness start), applied")
-        ax[1].plot(track["day"] - 0.5, track["ISF_day_norm"], "o", color="tab:orange", ms=5,
-                   label="ISF_day / ISF(illness start), at the day it describes")
+    plot_isf_used(ax[1], patient, truth, runs, meta, out_dir)
     ax[1].set_ylabel("relative sensitivity")
     ax[1].set_xlabel("day")
     ax[1].set_xlim(0, meta["days"])
     ax[1].legend(loc="lower left", fontsize=8)
 
-    metrics_table(ax[2], metrics)
+    metrics_table(ax[2], metrics, meta)
     fig.tight_layout()
     fig.savefig(out_dir / f"{patient}_{kind}.png", dpi=150)
     plt.close(fig)
@@ -381,7 +541,8 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
 def analyze(kind, patients, out_dir):
     meta = json.loads((out_dir / "metadata.json").read_text(encoding="utf-8"))
     d0, d1 = meta["illness_start_day"], meta["illness_end_day"]
-    periods = {"pre": (0, d0), "illness": (d0, d1), "post": (d1, meta["days"])}
+    d2 = min(d1 + RECOVERY_DAYS, meta["days"])
+    periods = {"pre": (0, d0), "illness": (d0, d1), "recovery": (d1, d2), "post": (d2, meta["days"])}
     rows = []
     for patient in patients:
         pdir = out_dir / patient
@@ -390,10 +551,12 @@ def analyze(kind, patients, out_dir):
             print(f"[{kind}] no results for {patient}")
             continue
         prows = [r for c, run in runs.items() for r in period_rows(patient, c, run[0], periods)]
-        for r in prows:                                   # false meals announced in the period
+        for r in prows:                                   # false / overestimated meals in the period
             a, b = periods[r["period"]]
-            fh = false_meal_hours(runs[r["case"]][0])
+            fh, oh, uh = announcement_errors(runs[r["case"]][0])
             r["n_false_meals"] = int(((fh >= 24 * a) & (fh < 24 * b)).sum())
+            r["n_overestimated"] = int(((oh >= 24 * a) & (oh < 24 * b)).sum())
+            r["n_underestimated"] = int(((uh >= 24 * a) & (uh < 24 * b)).sum())
         rows += prows
         plot_patient(patient, kind, runs, pd.DataFrame(prows), meta, pdir)
     metrics = pd.DataFrame(rows)
@@ -422,7 +585,7 @@ def main():
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--plot-only", action="store_true", help="no simulation; figures and CSVs from saved runs")
     ap.add_argument("--overwrite", action="store_true",
-                help="delete the scenario's result folder (all patients) before simulating")
+                    help="delete the scenario's result folder (all patients) before simulating")
     args = ap.parse_args()
     patients = args.patients or PATIENTS
     cases = args.cases or CASES_TO_RUN
