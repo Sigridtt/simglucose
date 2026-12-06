@@ -1,23 +1,23 @@
 scenario,controller,n_crashed,patients
-base,"780G, ISF adapted",5,"adolescent#002, adult#009, child#002, child#003, child#008"
+base,PID-IFB adaptive,5,"adolescent#002, adult#009, child#002, child#003, child#008"
 base,BB controller,1,child#003
-base,"780G, ISF not adapted",2,"child#003, child#008"
-base_no_illness,"780G, ISF adapted",1,child#008
-base_no_illness,"780G, ISF not adapted",1,child#008
-false_meal_3days,"780G, ISF adapted",4,"adolescent#002, adult#009, child#003, child#008"
+base,PID-IFB nonadaptive,2,"child#003, child#008"
+base_no_illness,PID-IFB adaptive,1,child#008
+base_no_illness,PID-IFB nonadaptive,1,child#008
+false_meal_3days,PID-IFB adaptive,4,"adolescent#002, adult#009, child#003, child#008"
 false_meal_3days,BB controller,1,child#003
-false_meal_3days,"780G, ISF not adapted",2,"child#003, child#008"
-false_meal_cgm,"780G, ISF adapted",5,"adolescent#002, adolescent#007, adult#009, child#003, child#008"
+false_meal_3days,PID-IFB nonadaptive,2,"child#003, child#008"
+false_meal_cgm,PID-IFB adaptive,5,"adolescent#002, adolescent#007, adult#009, child#003, child#008"
 false_meal_cgm,BB controller,5,"adolescent#007, adolescent#008, adult#009, child#003, child#008"
-false_meal_cgm,"780G, ISF not adapted",3,"adolescent#007, child#003, child#008"
-false_meal_once,"780G, ISF adapted",5,"adolescent#002, adult#009, child#002, child#003, child#008"
+false_meal_cgm,PID-IFB nonadaptive,3,"adolescent#007, child#003, child#008"
+false_meal_once,PID-IFB adaptive,5,"adolescent#002, adult#009, child#002, child#003, child#008"
 false_meal_once,BB controller,1,child#003
-false_meal_once,"780G, ISF not adapted",2,"child#003, child#008"
-overestimate_all,"780G, ISF adapted",2,"adolescent#002, child#003"
+false_meal_once,PID-IFB nonadaptive,2,"child#003, child#008"
+overestimate_all,PID-IFB adaptive,2,"adolescent#002, child#003"
 overestimate_all,BB controller,5,"adult#009, child#003, child#004, child#005, child#008"
-overestimate_all,"780G, ISF not adapted",3,"adolescent#002, adult#009, child#003"
-overestimate_high,"780G, ISF adapted",4,"adolescent#002, adult#009, child#003, child#008"
+overestimate_all,PID-IFB nonadaptive,3,"adolescent#002, adult#009, child#003"
+overestimate_high,PID-IFB adaptive,4,"adolescent#002, adult#009, child#003, child#008"
 overestimate_high,BB controller,1,child#003
-overestimate_high,"780G, ISF not adapted",2,"child#003, child#008"
-underestimate_all,"780G, ISF adapted",1,child#008
-underestimate_all,"780G, ISF not adapted",2,"child#006, child#008"
+overestimate_high,PID-IFB nonadaptive,2,"child#003, child#008"
+underestimate_all,PID-IFB adaptive,1,child#008
+underestimate_all,PID-IFB nonadaptive,2,"child#006, child#008"

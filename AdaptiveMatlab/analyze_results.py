@@ -7,8 +7,8 @@ os.chdir(RESULTS)
 df = pd.concat([pd.read_csv(f) for f in glob.glob("*/lambda_0.3/metrics_*_all_patients.csv")])
 PERIODS = ["pre", "illness", "recovery", "post"]
 CASES = ["illness", "illness_no_adapt", "illness_BB"]
-CONTROLLER = {"illness": "780G, ISF adapted",            # file suffix "case" -> controller (CASE_STYLE in
-              "illness_no_adapt": "780G, ISF not adapted",  # illness_false_meal_scenarios.py)
+CONTROLLER = {"illness": "PID-IFB adaptive",
+              "illness_no_adapt": "PID-IFB nonadaptive",
               "illness_BB": "BB controller"}
 
 
@@ -67,15 +67,19 @@ print(isf)
 isf.to_csv(RESULTS / "analysis_median_isf.csv", index_label="day")
 
 # 4) one CSV per scenario without illness: median [IQR] TIR, TAR, TBR, LBGI (hypo risk), HBGI (hyper risk)
-#    per controller in two periods: learning (days 0-5) and adaptation active (days 6-16).
+#    per controller in two periods: learning (days 0-5) and adaptation active (days 6-16),
+#    and the number of patients meeting each consensus target.
 #    Computed from the BG time series as ISF_adaptation_plot.period_rows: samples after each control step,
-#    runs with BG < 10 mg/dL (crash) are counted in n_crashed and left out of the medians.
+#    runs with BG < 10 mg/dL (crash) are counted in n_crashed and left out of the medians and counts.
 SPD = 288                                   # samples per day (5 min)
 CRASH_MGDL = 10.0
 NO_ILLNESS_PERIODS = {"learning (days 0-5)": (0, 6), "adaptation active (days 6-16)": (6, 17)}
 CASE_FILE = {"illness": "", "illness_no_adapt": "_illness_no_adapt", "illness_BB": "_illness_BB"}
 summary_metrics = {"TIR":"TIR", "TAR180":"TAR", "TAR250":"TAR250", "TBR70":"TBR", "TBR54":"TBR54",
                    "LBGI":"LBGI_hypo_risk", "HBGI":"HBGI_hyper_risk"}
+TARGETS = {"n_TIR_above_70": ("TIR", ">", 70.0),       # consensus targets (Battelino et al. 2019)
+           "n_TBR_below_4": ("TBR70", "<", 4.0),
+           "n_TAR_below_25": ("TAR180", "<", 25.0)}
 
 
 def run_metrics(path):
@@ -117,10 +121,12 @@ for s in ["base_no_illness", "overestimate_all", "underestimate_all"]:
                 row[f"median_{label}"] = round(ok[k].median(), 2)
                 row[f"q1_{label}"] = round(ok[k].quantile(0.25), 2)
                 row[f"q3_{label}"] = round(ok[k].quantile(0.75), 2)
+            for col, (k, op, limit) in TARGETS.items():     # patients (of n_patients) meeting the target
+                row[col] = int((ok[k] > limit).sum() if op == ">" else (ok[k] < limit).sum())
             rows.append(row)
     table = pd.DataFrame(rows)
     print(table[["controller","period","n_patients","n_crashed","median_TIR","median_TAR","median_TBR",
-                 "median_LBGI_hypo_risk","median_HBGI_hyper_risk"]].to_string(index=False))
+                 "median_LBGI_hypo_risk","median_HBGI_hyper_risk",*TARGETS]].to_string(index=False))
     table.to_csv(RESULTS / f"summary_{s}.csv", index=False)
 
 print(f"saved CSVs in {RESULTS}")

@@ -1,5 +1,5 @@
 """Illness scenario with and without a false meal (announced, not eaten), for the
-simglucose basal-bolus controller and the 780G controller with and without
+simglucose basal-bolus controller and the 780G inspired PID-IFB controller with and without
 the midnight ISF adaptation.
 
     python AdaptiveMatlab/illness_false_meal_scenarios.py                    # all scenarios, all cases
@@ -39,14 +39,14 @@ SCENARIOS (same illness, meals, seed and patient as ISF_adaptation_validation.py
   to the controllers as info["meal"].
 
 CASES (per scenario and patient; file suffixes as in ISF_adaptation_validation.py)
-  illness           780G, ISF adapted at midnight
-  illness_no_adapt  780G, ISF not updated
+  illness           PID-IFB, ISF adapted at midnight
+  illness_no_adapt  PID-IFB, ISF not updated
   illness_BB        simglucose BBController (no ISF)
 
 OUTPUT (in --out-dir/<scenario>/lambda_<lambda>/)
   <patient>/                         CSVs as ISF_adaptation_validation.py, plus
                                      <patient>[_case]_therapy.csv: [step, CR, CF] per change
-                                     (780G controllers that log it; CF adapted by midnights.m)
+                                     (PID-IFB controllers that log it; CF adapted by midnights.m)
   <patient>/<patient>_<scenario>.png 1) BG of the three cases (no CGM), illness marked
                                      2) true s(t) vs the ISF used for the doses from day 0
                                         (CF in the learning period, adapted after it),
@@ -138,8 +138,8 @@ LEARNING_DAYS = 6                       # cfg.AdaptationStartDays of adaptiveCon
 THERAPY_COLUMNS = ["step", "CR", "CF"]
 CASE_STYLE = {                          # case: (label, colour); colours as ISF_adaptation_plot.py
     "illness_BB": ("BB controller", "tab:brown"),
-    "illness_no_adapt": ("780G, ISF not adapted", "tab:purple"),
-    "illness": ("780G, ISF adapted", "black"),
+    "illness_no_adapt": ("PID-IFB, nonadaptive", "tab:purple"),
+    "illness": ("PID-IFB, adaptive", "black"),
 }
 
 
@@ -278,7 +278,7 @@ def simulate(kind, patients, cases, args, out_dir):
                          f"this run uses {source.get('commit', '?')[:7]}; use another --out-dir")
     if need_matlab:
         meta.update({"controller_repo": repo_url, **{f"controller_{k}": v for k, v in source.items()}})
-    else:                                                  # keep the controller info of earlier 780G runs
+    else:                                                  # keep the controller info of earlier PID-IFB runs
         meta.update({k: v for k, v in old.items() if k.startswith("controller_")})
     mpath.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
@@ -423,7 +423,7 @@ def metrics_table(ax, metrics, meta=None):
 
 
 def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
-    """True factor s(t) and the ISF of the adapted 780G from day 0.
+    """True factor s(t) and the ISF of the adapted PID-IFB from day 0.
 
     ISF used for the doses: CF/CF0 from <patient>_therapy.csv (controllers that adapt CF);
     without that file the model ISF relative to its value when the adaptation starts

@@ -1,7 +1,7 @@
-scenario,controller,period,n_patients,n_crashed,median_TIR,q1_TIR,q3_TIR,median_TAR,q1_TAR,q3_TAR,median_TAR250,q1_TAR250,q3_TAR250,median_TBR,q1_TBR,q3_TBR,median_TBR54,q1_TBR54,q3_TBR54,median_LBGI_hypo_risk,q1_LBGI_hypo_risk,q3_LBGI_hypo_risk,median_HBGI_hyper_risk,q1_HBGI_hyper_risk,q3_HBGI_hyper_risk
-underestimate_all,"780G, ISF adapted",learning (days 0-5),29,1,74.25,59.72,92.36,17.82,2.26,28.47,0.64,0.0,2.6,7.64,0.0,14.24,0.0,0.0,6.66,1.47,0.2,3.52,3.79,1.68,5.99
-underestimate_all,"780G, ISF adapted",adaptation active (days 6-16),29,1,65.56,51.42,85.51,33.55,11.58,42.96,2.68,0.0,9.31,0.88,0.0,7.89,0.0,0.0,2.18,0.35,0.12,1.8,6.62,3.07,8.5
-underestimate_all,"780G, ISF not adapted",learning (days 0-5),28,2,76.19,63.06,92.55,16.87,2.01,25.74,0.49,0.0,2.34,5.3,0.0,12.64,0.0,0.0,5.74,1.12,0.19,3.59,3.51,1.62,5.48
-underestimate_all,"780G, ISF not adapted",adaptation active (days 6-16),28,2,72.16,59.49,90.29,19.82,3.54,28.94,0.32,0.0,3.94,3.68,0.05,12.72,0.0,0.0,6.24,0.95,0.24,3.7,3.92,1.84,6.09
-underestimate_all,BB controller,learning (days 0-5),30,0,65.13,54.27,84.88,34.87,15.12,45.73,0.0,0.0,9.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.05,5.92,3.98,8.52
-underestimate_all,BB controller,adaptation active (days 6-16),30,0,63.26,50.62,83.89,36.74,16.11,48.79,0.0,0.0,9.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,6.21,4.15,8.79
+scenario,controller,period,n_patients,n_crashed,median_TIR,q1_TIR,q3_TIR,median_TAR,q1_TAR,q3_TAR,median_TAR250,q1_TAR250,q3_TAR250,median_TBR,q1_TBR,q3_TBR,median_TBR54,q1_TBR54,q3_TBR54,median_LBGI_hypo_risk,q1_LBGI_hypo_risk,q3_LBGI_hypo_risk,median_HBGI_hyper_risk,q1_HBGI_hyper_risk,q3_HBGI_hyper_risk,n_TIR_above_70,n_TBR_below_4,n_TAR_below_25
+underestimate_all,PID-IFB adaptive,learning (days 0-5),29,1,74.25,59.72,92.36,17.82,2.26,28.47,0.64,0.0,2.6,7.64,0.0,14.24,0.0,0.0,6.66,1.47,0.2,3.52,3.79,1.68,5.99,17,14,21
+underestimate_all,PID-IFB adaptive,adaptation active (days 6-16),29,1,65.56,51.42,85.51,33.55,11.58,42.96,2.68,0.0,9.31,0.88,0.0,7.89,0.0,0.0,2.18,0.35,0.12,1.8,6.62,3.07,8.5,13,19,11
+underestimate_all,PID-IFB nonadaptive,learning (days 0-5),28,2,76.19,63.06,92.55,16.87,2.01,25.74,0.49,0.0,2.34,5.3,0.0,12.64,0.0,0.0,5.74,1.12,0.19,3.59,3.51,1.62,5.48,17,14,21
+underestimate_all,PID-IFB nonadaptive,adaptation active (days 6-16),28,2,72.16,59.49,90.29,19.82,3.54,28.94,0.32,0.0,3.94,3.68,0.05,12.72,0.0,0.0,6.24,0.95,0.24,3.7,3.92,1.84,6.09,15,14,18
+underestimate_all,BB controller,learning (days 0-5),30,0,65.13,54.27,84.88,34.87,15.12,45.73,0.0,0.0,9.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.05,5.92,3.98,8.52,14,30,14
+underestimate_all,BB controller,adaptation active (days 6-16),30,0,63.26,50.62,83.89,36.74,16.11,48.79,0.0,0.0,9.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,6.21,4.15,8.79,14,30,13
