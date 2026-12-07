@@ -33,6 +33,19 @@ SCENARIOS (same illness, meals, seed and patient as ISF_adaptation_validation.py
   underestimate_all underestimation stress test: no illness, every meal announced 0.5 x eaten
                     (compare both with base_no_illness). Without illness the periods keep
                     the same days (0-6, 7-10, 11, 12-16) so all scenarios can be compared.
+  MECHANISM SCENARIOS (no illness, compared with base_no_illness): one type of false meal
+  information each (Table tab:false_info in the thesis), on the dinner (80 g at 18:00) only and
+  on days 7-10 (FALSE_INFO_DAYS, the illness days of the other scenarios), so that day 7 shows the
+  response before the adaptation has used the false data, days 8-10 after it, day 11 the first
+  day with correct announcements again and days 12-16 how long the learned ISF lasts.
+  The amount errors are all 40 g (half the dinner). Rules in MECHANISM_SCENARIOS.
+  overestimate_dinner  M1 (A1-A3): dinner announced as 1.5 x eaten (120 g)
+  false_meal_15        M2 (A4): 40 g announced at 15:00, not eaten; dinner as eaten. Between lunch
+                       and dinner, since a false meal at a real meal's time equals overestimation
+  underestimate_dinner M3 (B1-B3): dinner announced as 0.5 x eaten (40 g)
+  unannounced_dinner   M4 (B4): dinner not announced
+  early_dinner         M5 (C1): dinner announced at 17:00, eaten at 18:00
+  late_dinner          M6 (C2): dinner announced at 18:30, eaten at 18:00
   The days per scenario are in FALSE_MEAL_SCENARIOS, the rules in FALSE_MEAL_RULES and
   OVERESTIMATE_RULES, the scenarios without illness in NO_ILLNESS_SCENARIOS
   (simglucose/simulation/false_info_scenario.py). T1DSimEnv passes the announced carbs
@@ -94,6 +107,8 @@ PATIENTS = ALL_PATIENTS
 # PATIENTS = ["child#001", "adolescent#001", "adult#001"]
 SCENARIOS_TO_RUN = ["base", "false_meal_once", "false_meal_3days", "false_meal_cgm", "overestimate_high",
                     "base_no_illness", "overestimate_all", "underestimate_all"]
+# SCENARIOS_TO_RUN = ["overestimate_dinner", "false_meal_15", "underestimate_dinner",
+#                     "unannounced_dinner", "early_dinner", "late_dinner"]     # mechanism scenarios M1-M6
 CASES_TO_RUN = ["illness", "illness_no_adapt", "illness_BB"]
 LAMBDA_DAY = 0.3                       # cfg.ISFLambdaDay, as the last full illness run
 FALSE_MEAL_HOUR = 19.0                 # hour of day; 1 h after dinner (18)
@@ -124,10 +139,26 @@ NO_ILLNESS_SCENARIOS = {               # scenario: announced = factor x eaten fo
     "overestimate_all": 1.5,           # overestimation stress test
     "underestimate_all": 0.5,          # underestimation stress test
 }
+DINNER_HOUR, DINNER_G = 18.0, 80.0     # the dinner in MEALS
+MECHANISM_G = 40.0                     # g; size of every amount error in the mechanism scenarios
+FALSE_INFO_DAYS = (ILLNESS_START_DAY, ILLNESS_END_DAY)   # [from, to): days 7-10, as the illness
+MECHANISM_SCENARIOS = {                # scenario: (false information each day of FALSE_INFO_DAYS,
+                                       #   entries as build_announcements, hour = hour of day; text)
+    "overestimate_dinner": ([("scale", DINNER_HOUR, (DINNER_G + MECHANISM_G) / DINNER_G)],
+                            f"dinner announced as {DINNER_G + MECHANISM_G:g} g ({DINNER_G:g} g eaten)"),
+    "false_meal_15": ([("false_meal", 15.0, MECHANISM_G)], f"{MECHANISM_G:g} g announced at 15:00, not eaten"),
+    "underestimate_dinner": ([("scale", DINNER_HOUR, (DINNER_G - MECHANISM_G) / DINNER_G)],
+                             f"dinner announced as {DINNER_G - MECHANISM_G:g} g ({DINNER_G:g} g eaten)"),
+    "unannounced_dinner": ([("unannounced", DINNER_HOUR)], "dinner not announced"),
+    "early_dinner": ([("late", DINNER_HOUR, -1.0)], "dinner announced at 17:00, eaten at 18:00"),
+    "late_dinner": ([("late", DINNER_HOUR, 0.5)], "dinner announced at 18:30, eaten at 18:00"),
+}
 # ==========================================================================
 
 OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "AA_Results"
-SCENARIOS = ("base", *FALSE_MEAL_SCENARIOS, *FALSE_MEAL_RULES, *OVERESTIMATE_RULES, *NO_ILLNESS_SCENARIOS)
+SCENARIOS = ("base", *FALSE_MEAL_SCENARIOS, *FALSE_MEAL_RULES, *OVERESTIMATE_RULES, *NO_ILLNESS_SCENARIOS,
+             *MECHANISM_SCENARIOS)
+WITHOUT_ILLNESS = (*NO_ILLNESS_SCENARIOS, *MECHANISM_SCENARIOS)      # s(t) = 1 in these
 # recovery period: the first day(s) after the illness, when the patient is healthy again but the
 # adapted ISF still reflects the illness (the illness ramp ends exactly at ILLNESS_END_DAY)
 RECOVERY_DAYS = 1
@@ -145,13 +176,22 @@ CASE_STYLE = {                          # case: (label, colour); colours as ISF_
 
 # ---------------------------------------------------------------- scenarios
 def illness_reduction(kind, reduction):
-    """True factor at the illness plateau for scenario kind: 1 (no illness) for NO_ILLNESS_SCENARIOS."""
-    return 1.0 if kind in NO_ILLNESS_SCENARIOS else reduction
+    """True factor at the illness plateau for scenario kind: 1 (no illness) for WITHOUT_ILLNESS."""
+    return 1.0 if kind in WITHOUT_ILLNESS else reduction
 
 
 def false_meals(kind):
     """[(hour since start, g)] announced but not eaten in scenario kind ([] for base)."""
     return [(24 * d + FALSE_MEAL_HOUR, FALSE_MEAL_G) for d in FALSE_MEAL_SCENARIOS.get(kind, [])]
+
+
+def mechanism_info(kind):
+    """False information of a mechanism scenario for build_announcements, with hours since the
+    start: the entries of MECHANISM_SCENARIOS on each day of FALSE_INFO_DAYS ([] otherwise)."""
+    if kind not in MECHANISM_SCENARIOS:
+        return []
+    return [(k, 24 * d + h, *rest) for d in range(*FALSE_INFO_DAYS)
+            for k, h, *rest in MECHANISM_SCENARIOS[kind][0]]
 
 
 def build_scenario(kind, days, start_day, end_day, reduction):
@@ -167,6 +207,8 @@ def build_scenario(kind, days, start_day, end_day, reduction):
         return IllnessScenario(**kw)
     if kind in FALSE_MEAL_RULES or kind in OVERESTIMATE_RULES:   # announcements changed during the run
         return FalseInfoScenario(**kw)
+    if kind in MECHANISM_SCENARIOS:                      # reduction 1 (illness_reduction): s(t) = 1
+        return FalseInfoScenario(**kw, announcement_schedule=build_announcements(meals, mechanism_info(kind)))
     if kind in NO_ILLNESS_SCENARIOS:                     # reduction 1 (illness_reduction): s(t) = 1
         f = NO_ILLNESS_SCENARIOS[kind]
         ann = build_announcements(meals, [("scale", h, f) for h, _ in meals] if f != 1.0 else [])
@@ -257,19 +299,22 @@ def simulate(kind, patients, cases, args, out_dir):
     meta = {
         "scenario": kind, "days": args.days, "illness_start_day": args.illness_start,
         "illness_end_day": args.illness_end, "reduction": illness_reduction(kind, args.reduction),
-        "rat_multiplier": 1.0, "illness": kind not in NO_ILLNESS_SCENARIOS,
+        "rat_multiplier": 1.0, "illness": kind not in WITHOUT_ILLNESS,
         "announce_factor": NO_ILLNESS_SCENARIOS.get(kind),
         "ramp_fraction": RAMP_FRACTION, "mode": "sensitivity", "seed": args.seed, "meals": MEALS,
         "false_meals": false_meals(kind),
         "false_meal_rule": FALSE_MEAL_RULES.get(kind),
         "overestimate_rule": OVERESTIMATE_RULES.get(kind),
+        "false_info": mechanism_info(kind) or None,
+        "false_info_days": list(FALSE_INFO_DAYS) if kind in MECHANISM_SCENARIOS else None,
+        "false_info_text": MECHANISM_SCENARIOS[kind][1] if kind in MECHANISM_SCENARIOS else None,
         "isf_lambda_day": LAMBDA_DAY,
         "patients": sorted(set(old.get("patients", [])) | set(patients)),
         "cases": sorted(set(old.get("cases", [])) | set(cases)),
         "run_at": datetime.now().isoformat(timespec="seconds"),
     }
     for k in ("days", "illness_start_day", "illness_end_day", "reduction", "seed", "isf_lambda_day",
-              "false_meals", "false_meal_rule", "overestimate_rule"):
+              "false_meals", "false_meal_rule", "overestimate_rule", "false_info"):
         if k in old and old[k] != json.loads(json.dumps(meta[k])):
             raise ValueError(f"{mpath} was made with {k} = {old[k]}, this run has {meta[k]}; "
                              "use the same settings or another --out-dir")
@@ -363,7 +408,7 @@ def metrics_table(ax, metrics, meta=None):
     # (not for the stress tests, where every meal is misestimated: the title says so)
     meta = meta or {}
     ill = meta.get("illness", True)
-    counts = [] if meta.get("announce_factor") else \
+    counts = [] if meta.get("announce_factor") or meta.get("false_info") else \
         [(c, name) for c, name in (("n_false_meals", "false meals"), ("n_overestimated", "overest. meals"))
          if c in metrics and metrics[c].sum() > 0]
     for _, name in counts:
@@ -414,7 +459,7 @@ def metrics_table(ax, metrics, meta=None):
         tab[i, 1].get_text().set_color(colour)
         tab[i, 1].get_text().set_ha("left")
         tab[i, 1].PAD = 0.03
-        if ill and periods[g] in ("illness", "recovery"):   # same shading as in the plots
+        if (ill or meta.get("false_info")) and periods[g] in ("illness", "recovery"):   # as in the plots
             for j in range(len(cols)):
                 tab[i, j].set_facecolor(illness_rgb if periods[g] == "illness" else recovery_rgb)
     if metrics["crashed"].any():
@@ -469,6 +514,11 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
             a.axvspan(d1, d1 + RECOVERY_DAYS, color=RECOVERY_COLOUR, alpha=RECOVERY_ALPHA,
                       label=("recovery (first day after the illness)" if RECOVERY_DAYS == 1
                              else f"recovery ({RECOVERY_DAYS} days after the illness)"))
+        elif meta.get("false_info_days"):                  # mechanism scenarios: same colours
+            f0, f1 = meta["false_info_days"]
+            a.axvspan(f0, f1, color=ILLNESS_COLOUR, alpha=ILLNESS_ALPHA, label="false information")
+            a.axvspan(f1, f1 + RECOVERY_DAYS, color=RECOVERY_COLOUR, alpha=RECOVERY_ALPHA,
+                      label="first day with correct announcements")
         a.grid(alpha=0.3)
     for case, (label, colour) in CASE_STYLE.items():
         if case in runs:
@@ -480,7 +530,7 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     g = f"{FALSE_MEAL_G:g} g" if not meta.get("false_meals") else f"{meta['false_meals'][0][1]:g} g"
     fac = (meta.get("overestimate_rule") or {}).get("factor")
     for j, (what, marker) in enumerate((("false meal", "^"), ("overestimated meal", "v"))):
-        if meta.get("announce_factor"):                  # stress tests: every meal, said in the title
+        if meta.get("announce_factor") or meta.get("false_info"):   # said in the title
             break
         fm = {c: announcement_errors(runs[c][0])[j] for c in CASE_STYLE if c in runs}
         if not any(len(v) for v in fm.values()):
@@ -503,7 +553,10 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
         title += f", every meal announced {meta['announce_factor']:g} x what is eaten"
     elif meta.get("announce_factor") == 1.0:
         title += ", every meal announced as eaten"
-    if meta.get("false_meals"):
+    if meta.get("false_info_text"):
+        f0, f1 = meta["false_info_days"]
+        title += f", {meta['false_info_text']} on days {f0:g}-{f1 - 1:g}"
+    elif meta.get("false_meals"):
         hours = [h for h, _ in meta["false_meals"]]
         clock = lambda h: f"{int(h % 24):02d}:{round(h % 1 * 60):02d}"
         days = ", ".join(str(int(h // 24)) for h in hours)
