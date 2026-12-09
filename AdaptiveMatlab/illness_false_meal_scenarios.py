@@ -127,11 +127,11 @@ LAMBDA_DAY = 0.3                       # cfg.ISFLambdaDay, as the last full illn
 FALSE_MEAL_HOUR = 19.0                 # hour of day; 1 h after dinner (18)
 FALSE_MEAL_G = 45.0                    # g announced, not eaten
 FALSE_MEAL_SCENARIOS = {               # scenario: days with a false meal (0 = first day of the run)
-    "false_meal_once": [ILLNESS_START_DAY],                            # 1: first illness day (7)
-    "false_meal_3days": [ILLNESS_START_DAY + d for d in range(3)],     # 2: first 3 illness days (7, 8, 9)
+    "false_meal_once": [ILLNESS_START_DAY],                            # not in the thesis
+    "false_meal_3days": [ILLNESS_START_DAY + d for d in range(3)],     # not in the thesis
 }
 FALSE_MEAL_RULES = {                   # scenario: false meals entered when the patient sees a high CGM
-    "false_meal_cgm": dict(            # 3: "fake carbs" to get more insulin when high
+    "false_meal_cgm": dict(            # R1: "fake carbs" to get more insulin when high
         cgm_min=200.0,                 # mg/dL; CGM at or above this ...
         high_for_h=2.0,                #   ... without a break for at least this long
         days=(ILLNESS_START_DAY, ILLNESS_END_DAY),   # [from, to) day; the illness days (7-10)
@@ -141,16 +141,16 @@ FALSE_MEAL_RULES = {                   # scenario: false meals entered when the 
     ),
 }
 OVERESTIMATE_RULES = {                 # scenario: real meals announced too large when the patient is high
-    "overestimate_high": dict(         # 4: overestimation to treat the high during the illness
+    "overestimate_high": dict(         # R2: overestimation to treat the high during the illness
         cgm_above=180.0,               # mg/dL; CGM the patient sees at the meal above this
         days=(ILLNESS_START_DAY, ILLNESS_END_DAY),   # [from, to) day; the illness days (7-10)
         factor=1.5,                    # announced = factor x eaten
     ),
 }
 NO_ILLNESS_SCENARIOS = {               # scenario: announced = factor x eaten for every meal, no illness
-    "base_no_illness": 1.0,            # base scenario 2: all meals correctly estimated
-    "overestimate_all": 1.5,           # overestimation stress test
-    "underestimate_all": 0.5,          # underestimation stress test
+    "base_no_illness": 1.0,            # Base 1: all meals correctly estimated
+    "overestimate_all": 1.5,           # S1: overestimation stress test
+    "underestimate_all": 0.5,          # S2: underestimation stress test
 }
 DINNER_HOUR, DINNER_G = 18.0, 80.0     # the dinner in MEALS
 MECHANISM_G = 40.0                     # g; size of every amount error in the mechanism scenarios
