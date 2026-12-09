@@ -1,38 +1,26 @@
-"""Illness scenario with and without a false meal (announced, not eaten), for the
-simglucose basal-bolus controller and the 780G inspired PID-IFB controller with and without
-the midnight ISF adaptation.
+"""False meal information in an adaptive controller: the scenarios of the thesis (base scenarios,
+mechanism scenarios M1-M6, realistic scenarios R1-R2 and stress tests S1-S2) for the simglucose
+basal-bolus controller and the 780G inspired PID-IFB controller with and without the midnight
+ISF adaptation.
 
-    python AdaptiveMatlab/illness_false_meal_scenarios.py                    # all scenarios, all cases
+    python AdaptiveMatlab/illness_false_meal_scenarios.py                    # SCENARIOS_TO_RUN, all cases
     python AdaptiveMatlab/illness_false_meal_scenarios.py --scenarios base   # one scenario
     python AdaptiveMatlab/illness_false_meal_scenarios.py --patients adult#001 --cases illness_BB
     python AdaptiveMatlab/illness_false_meal_scenarios.py --plot-only        # figures and CSVs from saved runs
-    python AdaptiveMatlab/illness_false_meal_scenarios.py --scenarios false_meal_once --overwrite   # delete old results first
+    python AdaptiveMatlab/illness_false_meal_scenarios.py --scenarios late_dinner --overwrite   # delete old results first
     python AdaptiveMatlab/illness_false_meal_scenarios.py --controller-repo C:/path/AdaptiveControllerMatLab
 
-SCENARIOS (same illness, meals, seed and patient as ISF_adaptation_validation.py)
-  base        illness as in ISF_adaptation_validation.py (IllnessScenario, mode
-              sensitivity: s(t) multiplies Vmx and kp3), every meal announced as eaten
-  false_meal_once   scenario 1: the same, plus one false meal: FALSE_MEAL_G g announced at
-                    FALSE_MEAL_HOUR (19:00, 1 h after dinner) on the first illness day (7),
-                    but not eaten
-  false_meal_3days  scenario 2: the same false meal on each of the first three illness
-                    days (7, 8, 9), not on the fourth (10)
-  false_meal_cgm    scenario 3: false meals when they are probable ("fake carbs" to get more
-                    insulin when high): FALSE_MEAL_G g whenever the CGM the patient sees is
-                    >= 200 mg/dL without a break for at least 2 h, on the illness days
-                    (7-10), awake (07-23 h), at least 2 h after the last eaten meal and 3 h
-                    after the previous false meal. The
-                    false meals therefore differ between the controllers; they are marked per
-                    controller in the figure and counted in the metrics (n_false_meals).
-  overestimate_high scenario 4: overestimation used to treat the high during the illness: on
-                    the illness days (7-10), each real meal is announced as 1.5 x what is
-                    eaten if the CGM the patient sees is above 180 mg/dL at the meal;
-                    otherwise as eaten. Marked per controller and counted (n_overestimated).
-  base_no_illness   base scenario 2: no illness (s(t) = 1), every meal announced as eaten
-  overestimate_all  overestimation stress test: no illness, every meal announced 1.5 x eaten
-  underestimate_all underestimation stress test: no illness, every meal announced 0.5 x eaten
-                    (compare both with base_no_illness). Without illness the periods keep
-                    the same days (0-6, 7-10, 11, 12-16) so all scenarios can be compared.
+SCENARIOS (same illness, meals, seed and patients as ISF_adaptation_validation.py; 17 days, meals
+45 g at 07:00, 70 g at 12:00 and 80 g at 18:00 every day). All scenarios use the same periods:
+days 0-6 (before), 7-10 (illness or false information), 11 (recovery) and 12-16 (after).
+
+  BASE SCENARIOS
+  base_no_illness   Base 1: no illness (s(t) = 1), every meal announced as eaten. Reference for
+                    M1-M6, S1 and S2
+  base              Base 2: illness on days 7-10 as in ISF_adaptation_validation.py
+                    (IllnessScenario, mode sensitivity: s(t) multiplies Vmx and kp3), every meal
+                    announced as eaten. Reference for R1 and R2
+
   MECHANISM SCENARIOS (no illness, compared with base_no_illness): one type of false meal
   information each (Table tab:false_info in the thesis), on the dinner (80 g at 18:00) only and
   on days 7-10 (FALSE_INFO_DAYS, the illness days of the other scenarios), so that day 7 shows the
@@ -46,6 +34,28 @@ SCENARIOS (same illness, meals, seed and patient as ISF_adaptation_validation.py
   unannounced_dinner   M4 (B4): dinner not announced
   early_dinner         M5 (C1): dinner announced at 17:00, eaten at 18:00
   late_dinner          M6 (C2): dinner announced at 18:30, eaten at 18:00
+
+  REALISTIC SCENARIOS (illness as base, compared with base; Tanenbaum et al. 2017)
+  false_meal_cgm    R1 (A4): false meals when they are probable ("fake carbs" to get more
+                    insulin when high): FALSE_MEAL_G g whenever the CGM the patient sees is
+                    >= 200 mg/dL without a break for at least 2 h, on the illness days
+                    (7-10), awake (07-23 h), at least 2 h after the last eaten meal and 3 h
+                    after the previous false meal. The
+                    false meals therefore differ between the controllers; they are marked per
+                    controller in the figure and counted in the metrics (n_false_meals).
+  overestimate_high R2 (A1): overestimation used to treat the high during the illness: on
+                    the illness days (7-10), each real meal is announced as 1.5 x what is
+                    eaten if the CGM the patient sees is above 180 mg/dL at the meal;
+                    otherwise as eaten. Marked per controller and counted (n_overestimated).
+
+  STRESS TESTS (no illness, compared with base_no_illness)
+  overestimate_all  S1: every meal announced 1.5 x eaten, days 0-16
+  underestimate_all S2: every meal announced 0.5 x eaten, days 0-16
+
+  NOT IN THE THESIS (kept so that earlier results can still be plotted with --plot-only)
+  false_meal_once   one false meal: FALSE_MEAL_G g announced at FALSE_MEAL_HOUR (19:00, 1 h
+                    after dinner) on the first illness day (7), but not eaten
+  false_meal_3days  the same false meal on each of the first three illness days (7, 8, 9)
   The days per scenario are in FALSE_MEAL_SCENARIOS, the rules in FALSE_MEAL_RULES and
   OVERESTIMATE_RULES, the scenarios without illness in NO_ILLNESS_SCENARIOS
   (simglucose/simulation/false_info_scenario.py). T1DSimEnv passes the announced carbs
@@ -105,10 +115,13 @@ from ISF_adaptation_plot import load, period_rows
 PATIENTS = ALL_PATIENTS
 #PATIENTS = ["adult#001"]
 # PATIENTS = ["child#001", "adolescent#001", "adult#001"]
-SCENARIOS_TO_RUN = ["base", "false_meal_once", "false_meal_3days", "false_meal_cgm", "overestimate_high",
-                    "base_no_illness", "overestimate_all", "underestimate_all"]
+SCENARIOS_TO_RUN = ["base_no_illness", "base",                                     # Base 1, Base 2
+                    "overestimate_dinner", "false_meal_15", "underestimate_dinner",  # M1-M3
+                    "unannounced_dinner", "early_dinner", "late_dinner",             # M4-M6
+                    "false_meal_cgm", "overestimate_high",                           # R1, R2
+                    "overestimate_all", "underestimate_all"]                         # S1, S2
 # SCENARIOS_TO_RUN = ["overestimate_dinner", "false_meal_15", "underestimate_dinner",
-#                     "unannounced_dinner", "early_dinner", "late_dinner"]     # mechanism scenarios M1-M6
+#                     "unannounced_dinner", "early_dinner", "late_dinner"]     # only M1-M6 (new runs)
 CASES_TO_RUN = ["illness", "illness_no_adapt", "illness_BB"]
 LAMBDA_DAY = 0.3                       # cfg.ISFLambdaDay, as the last full illness run
 FALSE_MEAL_HOUR = 19.0                 # hour of day; 1 h after dinner (18)
