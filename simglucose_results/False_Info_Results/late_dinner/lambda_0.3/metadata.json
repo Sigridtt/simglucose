@@ -1,0 +1,102 @@
+{
+  "scenario": "late_dinner",
+  "thesis_name": "M6",
+  "reference": "base_no_illness",
+  "days": 17,
+  "illness_start_day": 7,
+  "illness_end_day": 11,
+  "reduction": 1.0,
+  "rat_multiplier": 1.0,
+  "illness": false,
+  "announce_factor": null,
+  "ramp_fraction": 0.2,
+  "mode": "sensitivity",
+  "seed": 1,
+  "meals": [
+    [
+      7,
+      45
+    ],
+    [
+      12,
+      70
+    ],
+    [
+      18,
+      80
+    ]
+  ],
+  "false_meal_rule": null,
+  "overestimate_rule": null,
+  "false_info": [
+    [
+      "late",
+      186.0,
+      0.5
+    ],
+    [
+      "late",
+      210.0,
+      0.5
+    ],
+    [
+      "late",
+      234.0,
+      0.5
+    ],
+    [
+      "late",
+      258.0,
+      0.5
+    ]
+  ],
+  "false_info_days": [
+    7,
+    11
+  ],
+  "false_info_text": "dinner announced at 18:30, eaten at 18:00",
+  "isf_lambda_day": 0.3,
+  "patients": [
+    "adolescent#001",
+    "adolescent#002",
+    "adolescent#003",
+    "adolescent#004",
+    "adolescent#005",
+    "adolescent#006",
+    "adolescent#007",
+    "adolescent#008",
+    "adolescent#009",
+    "adolescent#010",
+    "adult#001",
+    "adult#002",
+    "adult#003",
+    "adult#004",
+    "adult#005",
+    "adult#006",
+    "adult#007",
+    "adult#008",
+    "adult#009",
+    "adult#010",
+    "child#001",
+    "child#002",
+    "child#003",
+    "child#004",
+    "child#005",
+    "child#006",
+    "child#007",
+    "child#008",
+    "child#009",
+    "child#010"
+  ],
+  "cases": [
+    "illness",
+    "illness_BB",
+    "illness_no_adapt"
+  ],
+  "run_at": "2026-12-10T19:31:14",
+  "controller_repo": "https://github.com/Sigridtt/AdaptiveControllerMatLab.git",
+  "controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+  "controller_branch": "IFB",
+  "controller_uncommitted_changes": false,
+  "duration_seconds": 6693.9
+}

@@ -1,0 +1,13 @@
+scenario,name,controller,period,n_patients,n_crashed,median_TIR,q1_TIR,q3_TIR,median_TAR,q1_TAR,q3_TAR,median_TAR250,q1_TAR250,q3_TAR250,median_TBR,q1_TBR,q3_TBR,median_TBR54,q1_TBR54,q3_TBR54,median_LBGI_hypo_risk,q1_LBGI_hypo_risk,q3_LBGI_hypo_risk,median_HBGI_hyper_risk,q1_HBGI_hyper_risk,q3_HBGI_hyper_risk,n_TIR_above_70,n_TBR_below_4,n_TAR_below_25
+unannounced_dinner,M4,BB controller,before false information (days 0-6),30,0,87.35,70.03,99.11,4.94,0.0,12.71,0.0,0.0,0.0,0.0,0.0,16.25,0.0,0.0,3.39,0.77,0.25,3.15,1.56,0.91,2.66,22,18,26
+unannounced_dinner,M4,BB controller,false information (days 7-10),30,0,56.08,48.98,70.23,41.19,27.41,48.18,18.4,10.07,26.82,0.0,0.0,6.34,0.0,0.0,1.17,0.23,0.1,1.22,10.34,6.75,14.93,8,19,6
+unannounced_dinner,M4,BB controller,first day with correct announcements (day 11),30,0,71.53,60.59,86.46,26.56,10.33,35.16,1.39,0.0,8.33,0.0,0.0,3.99,0.0,0.0,0.0,0.15,0.06,1.14,4.9,2.62,7.4,15,22,14
+unannounced_dinner,M4,BB controller,after false information (days 12-16),30,0,86.46,69.1,100.0,5.21,0.0,13.02,0.0,0.0,0.0,0.0,0.0,17.8,0.0,0.0,3.39,0.87,0.29,3.41,1.55,0.74,2.58,22,18,26
+unannounced_dinner,M4,PID-IFB nonadaptive,before false information (days 0-6),29,1,82.79,69.99,97.32,10.81,0.6,17.26,0.0,0.0,4.17,4.71,0.0,12.0,0.2,0.0,4.96,1.23,0.26,2.62,2.4,1.14,4.16,21,14,26
+unannounced_dinner,M4,PID-IFB nonadaptive,false information (days 7-10),29,1,79.08,66.93,84.55,14.84,10.85,22.14,1.3,0.0,8.25,5.47,0.69,14.15,0.52,0.0,8.51,1.36,0.31,4.09,3.46,2.43,5.45,19,13,23
+unannounced_dinner,M4,PID-IFB nonadaptive,first day with correct announcements (day 11),29,1,78.47,65.28,93.4,17.01,2.43,18.75,0.0,0.0,4.51,7.64,0.0,13.89,0.0,0.0,6.94,1.59,0.44,3.15,3.21,1.25,4.36,20,11,24
+unannounced_dinner,M4,PID-IFB nonadaptive,after false information (days 12-16),29,1,85.07,70.62,97.36,12.22,0.62,19.44,0.0,0.0,2.78,1.39,0.0,9.93,0.0,0.0,2.64,0.66,0.2,2.29,2.76,1.24,4.51,22,17,24
+unannounced_dinner,M4,PID-IFB adaptive,before false information (days 0-6),29,1,81.45,70.24,97.17,11.41,2.33,19.0,0.0,0.0,3.62,4.66,0.0,11.26,0.2,0.0,4.96,1.23,0.25,2.54,2.74,1.32,4.52,22,14,25
+unannounced_dinner,M4,PID-IFB adaptive,false information (days 7-10),29,1,73.35,64.06,83.77,26.65,16.23,32.81,12.67,2.86,14.32,0.0,0.0,3.21,0.0,0.0,0.0,0.19,0.03,0.81,7.96,4.65,9.72,16,23,13
+unannounced_dinner,M4,PID-IFB adaptive,first day with correct announcements (day 11),29,1,84.38,65.97,97.22,10.76,1.74,23.96,0.0,0.0,1.04,0.0,0.0,6.94,0.0,0.0,0.0,0.29,0.02,1.17,3.48,1.87,4.78,21,19,22
+unannounced_dinner,M4,PID-IFB adaptive,after false information (days 12-16),29,1,77.71,71.46,95.28,20.9,4.72,25.62,0.0,0.0,2.22,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.01,0.29,4.73,2.37,5.34,22,24,20

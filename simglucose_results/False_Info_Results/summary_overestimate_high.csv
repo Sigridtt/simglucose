@@ -1,0 +1,13 @@
+scenario,name,controller,period,n_patients,n_crashed,median_TIR,q1_TIR,q3_TIR,median_TAR,q1_TAR,q3_TAR,median_TAR250,q1_TAR250,q3_TAR250,median_TBR,q1_TBR,q3_TBR,median_TBR54,q1_TBR54,q3_TBR54,median_LBGI_hypo_risk,q1_LBGI_hypo_risk,q3_LBGI_hypo_risk,median_HBGI_hyper_risk,q1_HBGI_hyper_risk,q3_HBGI_hyper_risk,n_TIR_above_70,n_TBR_below_4,n_TAR_below_25
+overestimate_high,R2,BB controller,before illness (days 0-6),29,1,87.75,70.73,99.45,3.82,0.0,13.05,0.0,0.0,0.0,0.0,0.0,15.43,0.0,0.0,0.0,0.72,0.24,3.1,1.39,0.89,2.53,22,18,25
+overestimate_high,R2,BB controller,during illness (days 7-10),29,1,26.65,20.31,37.41,70.57,60.5,78.73,24.65,11.55,44.44,0.0,0.0,2.26,0.0,0.0,0.0,0.14,0.06,0.38,15.46,12.9,21.12,0,25,0
+overestimate_high,R2,BB controller,recovery (day 11),29,1,75.35,72.22,100.0,3.82,0.0,13.19,0.0,0.0,0.0,0.0,0.0,17.36,0.0,0.0,0.0,1.35,0.19,3.19,1.36,0.72,2.47,22,15,24
+overestimate_high,R2,BB controller,after illness (days 12-16),29,1,86.46,72.22,100.0,3.82,0.0,13.54,0.0,0.0,0.0,0.0,0.0,15.97,0.0,0.0,0.0,0.77,0.28,3.31,1.47,0.74,2.5,22,18,25
+overestimate_high,R2,PID-IFB nonadaptive,before illness (days 0-6),28,2,84.18,70.92,97.63,10.34,0.56,17.45,0.0,0.0,3.72,3.03,0.0,10.96,0.1,0.0,3.7,1.09,0.23,2.58,2.39,1.12,4.07,21,14,25
+overestimate_high,R2,PID-IFB nonadaptive,during illness (days 7-10),28,2,45.31,33.92,55.82,53.34,43.25,65.49,17.58,2.99,32.4,0.0,0.0,1.48,0.0,0.0,0.0,0.05,0.0,0.35,11.4,7.65,16.41,1,26,1
+overestimate_high,R2,PID-IFB nonadaptive,recovery (day 11),28,2,80.56,63.37,96.27,12.85,2.34,21.79,0.0,0.0,2.0,8.33,0.0,14.15,0.0,0.0,4.77,1.5,0.1,2.87,2.85,1.56,4.71,19,12,22
+overestimate_high,R2,PID-IFB nonadaptive,after illness (days 12-16),28,2,85.59,73.02,97.86,10.1,0.54,20.0,0.0,0.0,2.62,1.39,0.0,9.25,0.0,0.0,2.59,0.64,0.2,2.11,2.5,1.21,4.38,23,16,23
+overestimate_high,R2,PID-IFB adaptive,before illness (days 0-6),24,6,89.14,74.99,97.45,9.25,2.18,16.27,0.0,0.0,1.23,1.12,0.0,8.75,0.0,0.0,2.31,0.67,0.11,2.1,2.51,1.12,3.69,19,14,22
+overestimate_high,R2,PID-IFB adaptive,during illness (days 7-10),24,6,43.06,35.76,56.05,55.3,43.6,63.52,12.2,5.69,33.05,0.0,0.0,1.26,0.0,0.0,0.63,0.09,0.02,0.38,11.71,8.23,16.55,0,24,0
+overestimate_high,R2,PID-IFB adaptive,recovery (day 11),24,6,83.85,69.44,93.92,9.55,2.08,15.62,0.0,0.0,0.0,8.85,0.0,17.1,0.0,0.0,9.46,1.7,0.78,4.24,2.41,1.52,3.64,18,9,21
+overestimate_high,R2,PID-IFB adaptive,after illness (days 12-16),24,6,87.15,71.91,96.91,12.43,3.09,25.43,0.0,0.0,0.0,0.0,0.0,0.21,0.0,0.0,0.0,0.1,0.06,0.24,3.82,2.06,5.1,19,22,17

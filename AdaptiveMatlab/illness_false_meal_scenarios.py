@@ -126,7 +126,7 @@ NO_ILLNESS_SCENARIOS = {               # scenario: announced = factor x eaten fo
 }
 # ==========================================================================
 
-OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "AA_Results"
+OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "A_Results"
 SCENARIOS = ("base", *FALSE_MEAL_SCENARIOS, *FALSE_MEAL_RULES, *OVERESTIMATE_RULES, *NO_ILLNESS_SCENARIOS)
 # recovery period: the first day(s) after the illness, when the patient is healthy again but the
 # adapted ISF still reflects the illness (the illness ramp ends exactly at ILLNESS_END_DAY)

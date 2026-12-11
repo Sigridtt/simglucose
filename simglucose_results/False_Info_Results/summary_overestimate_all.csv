@@ -1,0 +1,7 @@
+scenario,name,controller,period,n_patients,n_crashed,median_TIR,q1_TIR,q3_TIR,median_TAR,q1_TAR,q3_TAR,median_TAR250,q1_TAR250,q3_TAR250,median_TBR,q1_TBR,q3_TBR,median_TBR54,q1_TBR54,q3_TBR54,median_LBGI_hypo_risk,q1_LBGI_hypo_risk,q3_LBGI_hypo_risk,median_HBGI_hyper_risk,q1_HBGI_hyper_risk,q3_HBGI_hyper_risk,n_TIR_above_70,n_TBR_below_4,n_TAR_below_25
+overestimate_all,S1,BB controller,learning (days 0-5),25,5,70.25,60.65,80.56,0.46,0.0,4.8,0.0,0.0,0.0,27.78,16.44,33.33,11.63,1.39,17.3,5.73,2.95,7.61,0.64,0.25,1.01,14,1,25
+overestimate_all,S1,BB controller,adaptation active (days 6-16),25,5,67.01,57.64,79.17,0.0,0.0,4.51,0.0,0.0,0.0,30.9,17.71,35.76,12.85,1.39,19.79,6.63,3.15,8.79,0.52,0.12,0.87,7,1,25
+overestimate_all,S1,PID-IFB nonadaptive,learning (days 0-5),27,3,86.17,71.88,95.69,7.47,2.34,12.27,0.0,0.0,3.12,5.79,0.72,12.7,0.35,0.0,4.51,1.52,0.73,3.35,2.12,1.08,2.69,21,13,24
+overestimate_all,S1,PID-IFB nonadaptive,adaptation active (days 6-16),27,3,90.28,74.27,95.82,5.56,1.04,12.33,0.0,0.0,2.57,3.19,0.71,10.98,0.0,0.0,4.01,1.06,0.52,3.27,1.85,1.06,2.95,21,14,25
+overestimate_all,S1,PID-IFB adaptive,learning (days 0-5),27,3,86.17,73.38,95.69,7.29,1.33,11.63,0.0,0.0,2.31,5.79,0.72,12.7,0.35,0.0,4.51,1.52,0.73,3.35,1.98,0.85,2.51,22,13,25
+overestimate_all,S1,PID-IFB adaptive,adaptation active (days 6-16),27,3,81.41,76.8,95.99,16.51,3.27,22.96,0.0,0.0,2.18,0.51,0.0,1.33,0.0,0.0,0.39,0.32,0.12,0.51,3.68,1.83,5.08,24,24,22

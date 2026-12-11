@@ -1,0 +1,223 @@
+scenario,name,controller,kind,day,n,median_bolus_U,q1_bolus_U,q3_bolus_U,median_reference_bolus_U,median_extra_bolus_U
+early_dinner,M5,BB controller,"announced, not eaten",7,30,6.41,3.91,10.0,6.41,0.0
+early_dinner,M5,BB controller,"announced, not eaten",8,30,6.41,3.91,10.0,6.41,0.0
+early_dinner,M5,BB controller,"announced, not eaten",9,30,6.41,3.91,10.0,6.41,0.0
+early_dinner,M5,BB controller,"announced, not eaten",10,30,6.41,3.91,10.0,6.41,0.0
+early_dinner,M5,BB controller,not announced,7,30,0.0,0.0,0.0,6.41,-6.41
+early_dinner,M5,BB controller,not announced,8,30,0.0,0.0,0.0,6.41,-6.41
+early_dinner,M5,BB controller,not announced,9,30,0.0,0.0,0.0,6.41,-6.41
+early_dinner,M5,BB controller,not announced,10,30,0.0,0.0,0.0,6.41,-6.41
+early_dinner,M5,PID-IFB adaptive,"announced, not eaten",7,30,6.86,4.335,10.79,6.675,0.36
+early_dinner,M5,PID-IFB adaptive,"announced, not eaten",8,30,7.145,4.875,10.878,7.82,-0.19
+early_dinner,M5,PID-IFB adaptive,"announced, not eaten",9,30,6.715,4.48,10.4,7.1,0.02
+early_dinner,M5,PID-IFB adaptive,"announced, not eaten",10,30,6.88,4.29,10.792,7.025,0.275
+early_dinner,M5,PID-IFB adaptive,not announced,7,30,0.0,0.0,0.0,6.675,-6.675
+early_dinner,M5,PID-IFB adaptive,not announced,8,30,0.0,0.0,0.0,7.82,-7.82
+early_dinner,M5,PID-IFB adaptive,not announced,9,30,0.0,0.0,0.0,7.1,-7.1
+early_dinner,M5,PID-IFB adaptive,not announced,10,30,0.0,0.0,0.0,7.025,-7.025
+early_dinner,M5,PID-IFB nonadaptive,"announced, not eaten",7,30,1.875,0.0,9.97,0.0,0.0
+early_dinner,M5,PID-IFB nonadaptive,"announced, not eaten",8,30,6.45,4.058,11.075,6.865,-0.025
+early_dinner,M5,PID-IFB nonadaptive,"announced, not eaten",9,30,5.955,3.585,10.218,5.56,0.005
+early_dinner,M5,PID-IFB nonadaptive,"announced, not eaten",10,30,5.505,3.125,9.51,5.4,0.095
+early_dinner,M5,PID-IFB nonadaptive,not announced,7,30,0.0,0.0,0.0,0.0,0.0
+early_dinner,M5,PID-IFB nonadaptive,not announced,8,30,0.0,0.0,0.0,6.865,-6.865
+early_dinner,M5,PID-IFB nonadaptive,not announced,9,30,0.0,0.0,0.0,5.56,-5.56
+early_dinner,M5,PID-IFB nonadaptive,not announced,10,30,0.0,0.0,0.0,5.4,-5.4
+false_meal_15,M2,BB controller,"announced, not eaten",7,30,4.744,2.815,8.404,0.0,4.744
+false_meal_15,M2,BB controller,"announced, not eaten",8,30,3.432,2.134,5.538,0.0,3.432
+false_meal_15,M2,BB controller,"announced, not eaten",9,30,3.456,2.134,5.55,0.0,3.456
+false_meal_15,M2,BB controller,"announced, not eaten",10,30,3.205,1.955,5.536,0.0,3.205
+false_meal_15,M2,PID-IFB adaptive,"announced, not eaten",7,30,2.115,0.0,6.087,0.0,2.115
+false_meal_15,M2,PID-IFB adaptive,"announced, not eaten",8,30,3.935,2.625,7.01,0.0,3.935
+false_meal_15,M2,PID-IFB adaptive,"announced, not eaten",9,30,3.725,2.758,6.942,0.0,3.725
+false_meal_15,M2,PID-IFB adaptive,"announced, not eaten",10,30,3.64,2.468,6.6,0.0,3.64
+false_meal_15,M2,PID-IFB nonadaptive,"announced, not eaten",7,30,0.615,0.0,3.678,0.0,0.615
+false_meal_15,M2,PID-IFB nonadaptive,"announced, not eaten",8,30,3.525,2.292,6.385,0.0,3.525
+false_meal_15,M2,PID-IFB nonadaptive,"announced, not eaten",9,30,3.05,2.16,5.725,0.0,3.05
+false_meal_15,M2,PID-IFB nonadaptive,"announced, not eaten",10,30,2.22,0.0,5.203,0.0,2.22
+false_meal_cgm,R1,BB controller,"announced, not eaten",7,55,10.025,7.023,16.58,0.0,10.025
+false_meal_cgm,R1,BB controller,"announced, not eaten",8,92,9.895,6.826,14.58,0.0,9.895
+false_meal_cgm,R1,BB controller,"announced, not eaten",9,91,9.672,6.792,15.142,0.0,9.672
+false_meal_cgm,R1,BB controller,"announced, not eaten",10,22,8.279,5.887,13.781,0.0,8.279
+false_meal_cgm,R1,PID-IFB adaptive,"announced, not eaten",7,55,7.28,4.5,11.74,0.0,7.28
+false_meal_cgm,R1,PID-IFB adaptive,"announced, not eaten",8,86,8.435,6.118,13.638,0.0,8.435
+false_meal_cgm,R1,PID-IFB adaptive,"announced, not eaten",9,70,9.44,7.795,16.435,0.0,9.44
+false_meal_cgm,R1,PID-IFB adaptive,"announced, not eaten",10,13,9.39,4.13,11.51,0.0,9.39
+false_meal_cgm,R1,PID-IFB nonadaptive,"announced, not eaten",7,45,11.35,7.33,15.9,0.0,11.35
+false_meal_cgm,R1,PID-IFB nonadaptive,"announced, not eaten",8,83,10.67,7.24,16.3,0.0,10.67
+false_meal_cgm,R1,PID-IFB nonadaptive,"announced, not eaten",9,84,10.73,7.282,17.332,0.0,10.73
+false_meal_cgm,R1,PID-IFB nonadaptive,"announced, not eaten",10,13,8.83,5.0,14.58,0.0,8.83
+late_dinner,M6,BB controller,"announced, not eaten",7,30,6.41,3.91,10.0,6.41,0.0
+late_dinner,M6,BB controller,"announced, not eaten",8,30,6.41,3.978,10.0,6.41,0.0
+late_dinner,M6,BB controller,"announced, not eaten",9,30,6.41,4.003,10.0,6.41,0.0
+late_dinner,M6,BB controller,"announced, not eaten",10,30,6.41,4.032,10.0,6.41,0.0
+late_dinner,M6,BB controller,not announced,7,30,0.0,0.0,0.0,6.41,-6.41
+late_dinner,M6,BB controller,not announced,8,30,0.0,0.0,0.0,6.41,-6.41
+late_dinner,M6,BB controller,not announced,9,30,0.0,0.0,0.0,6.41,-6.41
+late_dinner,M6,BB controller,not announced,10,30,0.0,0.0,0.0,6.41,-6.41
+late_dinner,M6,PID-IFB adaptive,"announced, not eaten",7,30,7.545,4.623,11.368,6.675,0.92
+late_dinner,M6,PID-IFB adaptive,"announced, not eaten",8,30,7.535,5.082,11.415,7.82,0.245
+late_dinner,M6,PID-IFB adaptive,"announced, not eaten",9,30,7.74,4.945,10.715,7.1,0.65
+late_dinner,M6,PID-IFB adaptive,"announced, not eaten",10,30,7.965,4.762,11.348,7.025,0.57
+late_dinner,M6,PID-IFB adaptive,not announced,7,30,0.0,0.0,0.0,6.675,-6.675
+late_dinner,M6,PID-IFB adaptive,not announced,8,30,0.0,0.0,0.0,7.82,-7.82
+late_dinner,M6,PID-IFB adaptive,not announced,9,30,0.0,0.0,0.0,7.1,-7.1
+late_dinner,M6,PID-IFB adaptive,not announced,10,30,0.0,0.0,0.0,7.025,-7.025
+late_dinner,M6,PID-IFB nonadaptive,"announced, not eaten",7,30,4.795,0.0,9.295,0.0,1.03
+late_dinner,M6,PID-IFB nonadaptive,"announced, not eaten",8,30,6.68,4.745,11.67,6.865,0.38
+late_dinner,M6,PID-IFB nonadaptive,"announced, not eaten",9,30,6.36,4.328,10.325,5.56,1.01
+late_dinner,M6,PID-IFB nonadaptive,"announced, not eaten",10,30,6.52,4.275,10.338,5.4,1.03
+late_dinner,M6,PID-IFB nonadaptive,not announced,7,30,0.0,0.0,0.0,0.0,0.0
+late_dinner,M6,PID-IFB nonadaptive,not announced,8,30,0.0,0.0,0.0,6.865,-6.865
+late_dinner,M6,PID-IFB nonadaptive,not announced,9,30,0.0,0.0,0.0,5.56,-5.56
+late_dinner,M6,PID-IFB nonadaptive,not announced,10,30,0.0,0.0,0.0,5.4,-5.4
+overestimate_all,S1,BB controller,overestimated,0,90,7.75,4.821,13.281,5.359,2.5
+overestimate_all,S1,BB controller,overestimated,1,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,2,90,8.038,4.821,13.281,5.359,2.584
+overestimate_all,S1,BB controller,overestimated,3,90,8.038,4.821,13.281,5.359,2.584
+overestimate_all,S1,BB controller,overestimated,4,90,8.038,4.821,13.281,5.402,2.584
+overestimate_all,S1,BB controller,overestimated,5,90,7.75,4.821,13.281,5.359,2.5
+overestimate_all,S1,BB controller,overestimated,6,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,7,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,8,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,9,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,10,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,11,90,7.75,4.821,13.281,5.359,2.584
+overestimate_all,S1,BB controller,overestimated,12,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,13,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,14,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,15,90,7.75,4.821,13.281,5.166,2.584
+overestimate_all,S1,BB controller,overestimated,16,90,7.75,4.821,13.281,5.359,2.584
+overestimate_all,S1,PID-IFB adaptive,overestimated,0,90,5.815,3.002,10.845,3.87,2.25
+overestimate_all,S1,PID-IFB adaptive,overestimated,1,90,7.71,4.822,12.638,5.285,2.425
+overestimate_all,S1,PID-IFB adaptive,overestimated,2,90,5.575,0.0,9.738,4.595,1.625
+overestimate_all,S1,PID-IFB adaptive,overestimated,3,90,5.22,0.0,9.112,4.195,1.75
+overestimate_all,S1,PID-IFB adaptive,overestimated,4,90,6.42,3.76,11.408,4.81,2.025
+overestimate_all,S1,PID-IFB adaptive,overestimated,5,90,5.82,3.822,10.478,5.1,1.91
+overestimate_all,S1,PID-IFB adaptive,overestimated,6,90,6.855,4.58,11.192,5.395,1.775
+overestimate_all,S1,PID-IFB adaptive,overestimated,7,90,7.97,4.752,10.98,6.125,1.79
+overestimate_all,S1,PID-IFB adaptive,overestimated,8,90,7.82,5.272,13.308,6.68,1.565
+overestimate_all,S1,PID-IFB adaptive,overestimated,9,90,7.21,4.845,12.738,5.535,1.77
+overestimate_all,S1,PID-IFB adaptive,overestimated,10,90,7.55,5.03,12.94,6.22,1.785
+overestimate_all,S1,PID-IFB adaptive,overestimated,11,90,7.69,4.988,13.438,6.145,1.82
+overestimate_all,S1,PID-IFB adaptive,overestimated,12,90,7.22,4.953,12.865,6.15,1.34
+overestimate_all,S1,PID-IFB adaptive,overestimated,13,90,7.055,4.972,12.42,5.955,1.805
+overestimate_all,S1,PID-IFB adaptive,overestimated,14,90,7.315,4.558,11.988,5.9,1.405
+overestimate_all,S1,PID-IFB adaptive,overestimated,15,90,7.795,4.96,12.795,5.895,1.96
+overestimate_all,S1,PID-IFB adaptive,overestimated,16,90,7.92,5.335,12.668,6.325,1.845
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,0,90,5.815,3.002,10.845,3.87,2.25
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,1,90,7.71,4.822,12.638,5.285,2.425
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,2,90,5.575,0.0,9.738,4.595,1.625
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,3,90,5.22,0.0,9.112,4.195,1.75
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,4,90,6.42,3.76,11.408,4.81,2.025
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,5,90,5.82,3.822,10.478,5.1,1.91
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,6,90,4.92,0.0,8.975,3.85,1.815
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,7,90,5.14,0.0,9.14,3.795,1.665
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,8,90,7.955,4.842,13.458,5.385,2.4
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,9,90,5.67,3.682,11.232,4.595,2.125
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,10,90,7.315,3.968,12.24,5.24,2.39
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,11,90,6.055,3.45,10.945,5.18,2.26
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,12,90,7.215,4.295,12.28,4.78,2.5
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,13,90,6.625,3.972,10.655,5.06,2.1
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,14,90,5.84,2.978,9.665,4.305,2.17
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,15,90,5.575,2.885,9.572,3.94,2.23
+overestimate_all,S1,PID-IFB nonadaptive,overestimated,16,90,6.125,3.758,9.975,5.145,2.275
+overestimate_dinner,M1,BB controller,overestimated,7,30,9.616,5.865,15.0,6.41,3.205
+overestimate_dinner,M1,BB controller,overestimated,8,30,9.616,5.865,15.0,6.41,3.205
+overestimate_dinner,M1,BB controller,overestimated,9,30,9.616,5.865,15.0,6.41,3.205
+overestimate_dinner,M1,BB controller,overestimated,10,30,9.616,5.865,15.0,6.41,3.205
+overestimate_dinner,M1,PID-IFB adaptive,overestimated,7,30,9.875,6.22,14.422,6.675,3.045
+overestimate_dinner,M1,PID-IFB adaptive,overestimated,8,30,10.87,6.512,16.198,7.82,2.705
+overestimate_dinner,M1,PID-IFB adaptive,overestimated,9,30,10.495,5.945,15.082,7.1,2.86
+overestimate_dinner,M1,PID-IFB adaptive,overestimated,10,30,10.4,6.05,15.05,7.025,2.855
+overestimate_dinner,M1,PID-IFB nonadaptive,overestimated,7,30,0.0,0.0,7.91,0.0,0.0
+overestimate_dinner,M1,PID-IFB nonadaptive,overestimated,8,30,10.36,5.695,15.795,6.865,3.205
+overestimate_dinner,M1,PID-IFB nonadaptive,overestimated,9,30,8.34,4.95,14.323,5.56,2.8
+overestimate_dinner,M1,PID-IFB nonadaptive,overestimated,10,30,8.695,4.797,14.47,5.4,3.19
+overestimate_high,R2,BB controller,overestimated,7,27,10.568,6.924,17.247,9.027,2.5
+overestimate_high,R2,BB controller,overestimated,8,79,12.272,8.529,19.524,10.195,1.944
+overestimate_high,R2,BB controller,overestimated,9,61,12.708,8.682,19.362,10.544,2.181
+overestimate_high,R2,BB controller,overestimated,10,30,10.375,5.895,16.26,8.162,1.64
+overestimate_high,R2,PID-IFB adaptive,overestimated,7,33,11.95,6.92,16.78,9.18,2.86
+overestimate_high,R2,PID-IFB adaptive,overestimated,8,68,12.15,7.828,18.992,10.23,1.995
+overestimate_high,R2,PID-IFB adaptive,overestimated,9,39,14.41,9.245,21.37,12.32,2.47
+overestimate_high,R2,PID-IFB adaptive,overestimated,10,3,7.16,6.465,7.51,4.58,2.13
+overestimate_high,R2,PID-IFB nonadaptive,overestimated,7,9,17.66,11.05,29.56,13.11,4.02
+overestimate_high,R2,PID-IFB nonadaptive,overestimated,8,56,13.86,8.237,19.862,11.02,2.745
+overestimate_high,R2,PID-IFB nonadaptive,overestimated,9,40,14.56,8.688,20.44,11.205,2.92
+overestimate_high,R2,PID-IFB nonadaptive,overestimated,10,8,7.45,5.858,18.788,5.4,2.05
+unannounced_dinner,M4,BB controller,not announced,7,30,0.0,0.0,0.0,6.41,-6.41
+unannounced_dinner,M4,BB controller,not announced,8,30,0.0,0.0,0.0,6.41,-6.41
+unannounced_dinner,M4,BB controller,not announced,9,30,0.0,0.0,0.0,6.41,-6.41
+unannounced_dinner,M4,BB controller,not announced,10,30,0.0,0.0,0.0,6.41,-6.41
+unannounced_dinner,M4,PID-IFB adaptive,not announced,7,30,0.0,0.0,0.0,6.675,-6.675
+unannounced_dinner,M4,PID-IFB adaptive,not announced,8,30,0.0,0.0,0.0,7.82,-7.82
+unannounced_dinner,M4,PID-IFB adaptive,not announced,9,30,0.0,0.0,0.0,7.1,-7.1
+unannounced_dinner,M4,PID-IFB adaptive,not announced,10,30,0.0,0.0,0.0,7.025,-7.025
+unannounced_dinner,M4,PID-IFB nonadaptive,not announced,7,30,0.0,0.0,0.0,0.0,0.0
+unannounced_dinner,M4,PID-IFB nonadaptive,not announced,8,30,0.0,0.0,0.0,6.865,-6.865
+unannounced_dinner,M4,PID-IFB nonadaptive,not announced,9,30,0.0,0.0,0.0,5.56,-5.56
+unannounced_dinner,M4,PID-IFB nonadaptive,not announced,10,30,0.0,0.0,0.0,5.4,-5.4
+underestimate_all,S2,BB controller,underestimated,0,90,3.192,1.818,5.005,5.359,-1.846
+underestimate_all,S2,BB controller,underestimated,1,90,2.915,1.818,4.942,5.166,-1.875
+underestimate_all,S2,BB controller,underestimated,2,90,2.917,1.78,5.0,5.359,-2.145
+underestimate_all,S2,BB controller,underestimated,3,90,2.886,1.887,5.0,5.359,-2.142
+underestimate_all,S2,BB controller,underestimated,4,90,3.112,1.84,5.152,5.402,-2.097
+underestimate_all,S2,BB controller,underestimated,5,90,3.214,1.818,5.128,5.359,-1.875
+underestimate_all,S2,BB controller,underestimated,6,90,2.857,1.759,4.759,5.166,-2.021
+underestimate_all,S2,BB controller,underestimated,7,90,2.812,1.739,4.501,5.166,-2.024
+underestimate_all,S2,BB controller,underestimated,8,90,3.214,1.818,5.0,5.166,-1.818
+underestimate_all,S2,BB controller,underestimated,9,90,2.857,1.759,4.856,5.166,-1.924
+underestimate_all,S2,BB controller,underestimated,10,90,2.919,1.78,4.871,5.166,-1.924
+underestimate_all,S2,BB controller,underestimated,11,90,2.934,1.818,5.0,5.359,-2.064
+underestimate_all,S2,BB controller,underestimated,12,90,2.812,1.773,5.0,5.166,-1.924
+underestimate_all,S2,BB controller,underestimated,13,90,2.857,1.759,4.748,5.166,-1.924
+underestimate_all,S2,BB controller,underestimated,14,90,2.858,1.773,5.0,5.166,-2.097
+underestimate_all,S2,BB controller,underestimated,15,90,2.812,1.733,4.999,5.166,-2.045
+underestimate_all,S2,BB controller,underestimated,16,90,2.887,1.818,4.998,5.359,-2.047
+underestimate_all,S2,PID-IFB adaptive,underestimated,0,90,2.09,0.905,3.92,3.87,-1.965
+underestimate_all,S2,PID-IFB adaptive,underestimated,1,90,2.475,1.405,4.802,5.285,-2.715
+underestimate_all,S2,PID-IFB adaptive,underestimated,2,90,2.505,1.11,4.4,4.595,-2.55
+underestimate_all,S2,PID-IFB adaptive,underestimated,3,90,2.225,0.755,4.242,4.195,-2.48
+underestimate_all,S2,PID-IFB adaptive,underestimated,4,90,2.66,1.252,5.05,4.81,-2.48
+underestimate_all,S2,PID-IFB adaptive,underestimated,5,90,2.8,1.492,4.533,5.1,-2.48
+underestimate_all,S2,PID-IFB adaptive,underestimated,6,90,2.48,1.182,4.808,5.395,-3.365
+underestimate_all,S2,PID-IFB adaptive,underestimated,7,90,2.615,1.55,4.435,6.125,-3.165
+underestimate_all,S2,PID-IFB adaptive,underestimated,8,90,3.255,2.17,5.625,6.68,-3.08
+underestimate_all,S2,PID-IFB adaptive,underestimated,9,90,2.505,1.172,4.55,5.535,-3.38
+underestimate_all,S2,PID-IFB adaptive,underestimated,10,90,3.465,2.088,5.395,6.22,-2.725
+underestimate_all,S2,PID-IFB adaptive,underestimated,11,90,3.07,1.438,5.125,6.145,-2.905
+underestimate_all,S2,PID-IFB adaptive,underestimated,12,90,3.15,1.682,5.695,6.15,-3.045
+underestimate_all,S2,PID-IFB adaptive,underestimated,13,90,3.275,1.88,5.165,5.955,-2.76
+underestimate_all,S2,PID-IFB adaptive,underestimated,14,90,1.74,0.0,4.322,5.9,-3.87
+underestimate_all,S2,PID-IFB adaptive,underestimated,15,90,2.385,0.705,4.422,5.895,-3.31
+underestimate_all,S2,PID-IFB adaptive,underestimated,16,90,3.245,2.092,4.87,6.325,-3.24
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,0,90,2.09,0.905,3.92,3.87,-1.965
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,1,90,2.475,1.405,4.802,5.285,-2.715
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,2,90,2.505,1.11,4.4,4.595,-2.55
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,3,90,2.225,0.755,4.242,4.195,-2.48
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,4,90,2.66,1.252,5.05,4.81,-2.48
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,5,90,2.8,1.492,4.533,5.1,-2.48
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,6,90,1.845,0.582,4.358,3.85,-2.07
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,7,90,2.065,0.0,3.792,3.795,-1.97
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,8,90,2.98,1.318,4.748,5.385,-2.715
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,9,90,2.16,1.08,4.212,4.595,-2.595
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,10,90,2.645,1.31,5.145,5.24,-2.44
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,11,90,2.295,1.022,4.605,5.18,-2.62
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,12,90,2.37,1.212,4.568,4.78,-2.58
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,13,90,2.68,1.355,4.77,5.06,-2.495
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,14,90,1.27,0.0,2.67,4.305,-2.645
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,15,90,1.795,0.0,3.528,3.94,-2.415
+underestimate_all,S2,PID-IFB nonadaptive,underestimated,16,90,2.74,1.245,4.717,5.145,-2.63
+underestimate_dinner,M3,BB controller,underestimated,7,30,3.205,1.955,5.0,6.41,-3.205
+underestimate_dinner,M3,BB controller,underestimated,8,30,3.205,1.955,5.0,6.41,-3.205
+underestimate_dinner,M3,BB controller,underestimated,9,30,3.205,1.955,5.0,6.41,-3.205
+underestimate_dinner,M3,BB controller,underestimated,10,30,3.205,1.955,5.0,6.41,-3.205
+underestimate_dinner,M3,PID-IFB adaptive,underestimated,7,30,3.35,2.54,5.412,6.675,-3.2
+underestimate_dinner,M3,PID-IFB adaptive,underestimated,8,30,4.465,2.965,6.598,7.82,-2.915
+underestimate_dinner,M3,PID-IFB adaptive,underestimated,9,30,3.61,2.162,5.79,7.1,-3.175
+underestimate_dinner,M3,PID-IFB adaptive,underestimated,10,30,3.395,2.593,5.858,7.025,-3.315
+underestimate_dinner,M3,PID-IFB nonadaptive,underestimated,7,30,0.0,0.0,2.43,0.0,0.0
+underestimate_dinner,M3,PID-IFB nonadaptive,underestimated,8,30,3.79,2.152,6.002,6.865,-3.2
+underestimate_dinner,M3,PID-IFB nonadaptive,underestimated,9,30,3.15,1.47,4.663,5.56,-2.595
+underestimate_dinner,M3,PID-IFB nonadaptive,underestimated,10,30,2.935,1.06,5.285,5.4,-2.975

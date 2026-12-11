@@ -1,0 +1,48 @@
+scenario,name,controller,crash_period,n_crashed
+base,Base 2,BB controller,recovery (day 11),1
+base,Base 2,PID-IFB adaptive,before illness (days 0-6),1
+base,Base 2,PID-IFB adaptive,during illness (days 7-10),3
+base,Base 2,PID-IFB adaptive,recovery (day 11),4
+base,Base 2,PID-IFB nonadaptive,before illness (days 0-6),1
+base,Base 2,PID-IFB nonadaptive,recovery (day 11),1
+base_no_illness,Base 1,PID-IFB adaptive,learning (days 0-5),1
+base_no_illness,Base 1,PID-IFB nonadaptive,learning (days 0-5),1
+early_dinner,M5,PID-IFB adaptive,before false information (days 0-6),1
+early_dinner,M5,PID-IFB nonadaptive,before false information (days 0-6),1
+early_dinner,M5,PID-IFB nonadaptive,false information (days 7-10),1
+false_meal_15,M2,BB controller,false information (days 7-10),6
+false_meal_15,M2,PID-IFB adaptive,before false information (days 0-6),1
+false_meal_15,M2,PID-IFB nonadaptive,before false information (days 0-6),1
+false_meal_15,M2,PID-IFB nonadaptive,false information (days 7-10),1
+false_meal_cgm,R1,BB controller,during illness (days 7-10),1
+false_meal_cgm,R1,BB controller,recovery (day 11),4
+false_meal_cgm,R1,PID-IFB adaptive,before illness (days 0-6),1
+false_meal_cgm,R1,PID-IFB adaptive,during illness (days 7-10),3
+false_meal_cgm,R1,PID-IFB adaptive,recovery (day 11),3
+false_meal_cgm,R1,PID-IFB nonadaptive,before illness (days 0-6),1
+false_meal_cgm,R1,PID-IFB nonadaptive,recovery (day 11),2
+late_dinner,M6,PID-IFB adaptive,before false information (days 0-6),1
+late_dinner,M6,PID-IFB nonadaptive,before false information (days 0-6),1
+overestimate_all,S1,BB controller,learning (days 0-5),5
+overestimate_all,S1,PID-IFB adaptive,adaptation active (days 6-16),2
+overestimate_all,S1,PID-IFB adaptive,learning (days 0-5),1
+overestimate_all,S1,PID-IFB nonadaptive,adaptation active (days 6-16),2
+overestimate_all,S1,PID-IFB nonadaptive,learning (days 0-5),1
+overestimate_dinner,M1,BB controller,false information (days 7-10),3
+overestimate_dinner,M1,PID-IFB adaptive,before false information (days 0-6),1
+overestimate_dinner,M1,PID-IFB nonadaptive,before false information (days 0-6),1
+overestimate_high,R2,BB controller,recovery (day 11),1
+overestimate_high,R2,PID-IFB adaptive,after illness (days 12-16),1
+overestimate_high,R2,PID-IFB adaptive,before illness (days 0-6),1
+overestimate_high,R2,PID-IFB adaptive,during illness (days 7-10),1
+overestimate_high,R2,PID-IFB adaptive,recovery (day 11),3
+overestimate_high,R2,PID-IFB nonadaptive,before illness (days 0-6),1
+overestimate_high,R2,PID-IFB nonadaptive,recovery (day 11),1
+unannounced_dinner,M4,PID-IFB adaptive,before false information (days 0-6),1
+unannounced_dinner,M4,PID-IFB nonadaptive,before false information (days 0-6),1
+underestimate_all,S2,PID-IFB adaptive,adaptation active (days 6-16),2
+underestimate_all,S2,PID-IFB adaptive,learning (days 0-5),1
+underestimate_all,S2,PID-IFB nonadaptive,adaptation active (days 6-16),1
+underestimate_all,S2,PID-IFB nonadaptive,learning (days 0-5),1
+underestimate_dinner,M3,PID-IFB adaptive,before false information (days 0-6),1
+underestimate_dinner,M3,PID-IFB nonadaptive,before false information (days 0-6),1
