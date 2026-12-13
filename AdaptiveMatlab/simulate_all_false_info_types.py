@@ -66,14 +66,18 @@ OUTPUT PER SCENARIO (in OUTPUT_DIR/<scenario>/lambda_<lambda>/)
   <patient>/                         CSVs as ISF_adaptation_validation.py, plus
                                      <patient>[_case]_therapy.csv: [step, CR, CF] per change
   <patient>/<patient>_<scenario>.png 1) BGL of the three cases; illness / false information
-                                        shaded; on each controller's BGL curve a star at every
-                                        meal bolus given for false information and an X at
-                                        every meal eaten without announcement (not in S1, S2)
-                                     2) meal boluses: one stem per announced meal and controller
-                                        (small offset per controller); the boluses given for
-                                        false information thick, with a star; eaten meals that
-                                        were not announced (no bolus) marked x
-                                     3) true s(t) vs the ISF used for the doses (PID-IFB adaptive)
+                                        shaded. With SHOW_MEALS: on each controller's BGL curve
+                                        a star at every meal bolus given for false information
+                                        and an X at every meal eaten without announcement (not
+                                        in S1, S2)
+                                     2) only with SHOW_MEALS: meal boluses, one stem per
+                                        announced meal and controller (small offset per
+                                        controller); the boluses given for false information
+                                        thick, with a star; eaten meals that were not announced
+                                        (no bolus) marked x
+                                     3) true relative insulin sensitivity s(t) and the estimate
+                                        s^ used for the doses, with the daily estimates
+                                        (PID-IFB adaptive)
                                      4) table of TIR, TBR, TAR, LBGI and HBGI per period
   metrics_<scenario>_all_patients.csv  metrics per patient, case and period (as
                                      illness_false_meal_scenarios.py)
@@ -214,6 +218,7 @@ TABLE_FONTSIZE = 11                    # text size of the metrics table
 ILLNESS_COLOUR, ILLNESS_ALPHA = "tab:red", 0.08          # illness / false information shading
 RECOVERY_COLOUR, RECOVERY_ALPHA = "tab:orange", 0.10     # recovery shading
 FALSE_INFO_COLOUR = "tab:orange"       # edge of the false information markers
+SHOW_MEALS = False                     # True: meal markers on the BGL and the meal bolus panel
 
 
 # ---------------------------------------------------------------- scenarios
@@ -539,7 +544,7 @@ def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
     or the model ISF relative to its value when the adaptation starts), and the daily estimates."""
     ax.axvspan(0, LEARNING_DAYS, color="0.85", alpha=0.5, lw=0,
                label=f"learning period (days 0-{LEARNING_DAYS - 1})")
-    ax.plot(truth["day"], truth["s_true"], color="tab:red", lw=2, label="true factor s(t)")
+    ax.plot(truth["day"], truth["s_true"], color="tab:red", lw=2, label=r"true relative insulin sensitivity $s(t)$")
     if "illness" not in runs or not len(runs["illness"][2]):
         return
     isf = runs["illness"][2]
@@ -554,14 +559,14 @@ def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
         cf0 = float(ther["CF"].iloc[0])
         tday = (ther["step"] - 1).clip(lower=0) * SAMPLE_MIN / 1440.0
         days, used = np.r_[tday, meta["days"]], np.r_[ther["CF"], ther["CF"].iloc[-1]] / cf0
-        label = "ISF used for the doses"
+        label = r"$\hat{s}$ used for the doses"
     else:
         days = np.r_[0.0, started["day"], meta["days"]]
         used = np.r_[1.0, started["ISF"] / isf_start, started["ISF"].iloc[-1] / isf_start]
-        label = "model ISF / ISF at the start of the adaptation"
+        label = r"$\hat{s}$ used for the doses"
     ax.step(days, used, where="post", color="tab:blue", lw=2, label=label)
     ax.plot(isf["day"] - 0.5, isf["ISF_day"] / isf_start, "o", color="tab:orange", ms=5,
-            label="daily estimate / ISF at the start of the adaptation, at the day it describes")
+            label=r"daily estimate of $\hat{s}$, at the day it describes")
     if cf0:
         sec = ax.secondary_yaxis("right", functions=(lambda r: r * cf0, lambda v: v / cf0))
         sec.set_ylabel("ISF used [mg/dL/U]")
@@ -593,11 +598,16 @@ def plot_boluses(ax, runs, meta):
 
 
 def plot_patient(patient, kind, runs, metrics, meta, out_dir):
-    fig, ax = plt.subplots(4, 1, figsize=(13, 15), gridspec_kw={"height_ratios": [1.3, 0.7, 1, 1.4]})
-    for a in ax[1:3]:
+    if SHOW_MEALS:
+        fig, ax = plt.subplots(4, 1, figsize=(13, 15), gridspec_kw={"height_ratios": [1.3, 0.7, 1, 1.4]})
+    else:                                              # no meal bolus panel: ax[1] is not drawn
+        fig, axs = plt.subplots(3, 1, figsize=(13, 12.5), gridspec_kw={"height_ratios": [1.3, 1, 1.4]})
+        ax = [axs[0], None, axs[1], axs[2]]
+    for a in (a for a in ax[1:3] if a is not None):
         a.sharex(ax[0])
     for i, a in enumerate(ax[:3]):
-        shade(a, meta, legend=i != 1)                  # the bolus panel: markers only in its legend
+        if a is not None:
+            shade(a, meta, legend=i != 1)              # the bolus panel: markers only in its legend
     for case, (label, colour) in CASE_STYLE.items():
         if case in runs:
             h = runs[case][0]
@@ -605,12 +615,12 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
                        label=label)
             t = announcement_table(h)
             false = t[(t["announced_g"] > 1.0) & (t["kind"] != "as eaten")]
-            if len(false) and not meta.get("announce_factor"):   # stress tests: every meal, no stars
+            if SHOW_MEALS and len(false) and not meta.get("announce_factor"):   # stress tests: every meal, no stars
                 ax[0].plot(false["day"], h["BG"].to_numpy()[false["index"].to_numpy(int)], "*", ms=11,
                            mfc=colour, mec=FALSE_INFO_COLOUR, mew=1.2, ls="none", zorder=5,
                            label=f"{label}: meal bolus for false information ({len(false)})")
             missed = t[t["kind"] == "not announced"]
-            if len(missed) and not meta.get("announce_factor"):
+            if SHOW_MEALS and len(missed) and not meta.get("announce_factor"):
                 ax[0].plot(missed["day"], h["BG"].to_numpy()[missed["index"].to_numpy(int)], "X", ms=9,
                            mfc=colour, mec=FALSE_INFO_COLOUR, mew=1.0, ls="none", zorder=5,
                            label=f"{label}: meal eaten, not announced ({len(missed)})")
@@ -637,14 +647,15 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     ax[0].set_title(f"{patient} - {title}")
     ax[0].legend(loc="upper right", fontsize=8)
 
-    plot_boluses(ax[1], runs, meta)
+    if SHOW_MEALS:
+        plot_boluses(ax[1], runs, meta)
     truth = next(iter(runs.values()))[1]
     plot_isf_used(ax[2], patient, truth, runs, meta, out_dir)
-    ax[2].set_ylabel("relative sensitivity")
+    ax[2].set_ylabel("relative insulin sensitivity [-]")
     ax[2].set_xlabel("day")
     ax[2].set_xlim(0, meta["days"])
     ax[2].legend(loc="lower left", fontsize=8)
-    for a in ax[:2]:
+    for a in (a for a in ax[:2] if a is not None):
         plt.setp(a.get_xticklabels(), visible=False)
 
     metrics_table(ax[3], metrics, meta)
