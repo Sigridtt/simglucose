@@ -1,0 +1,60 @@
+{
+  "scenario": "overestimate_high",
+  "thesis_name": "R2",
+  "reference": "base",
+  "days": 17,
+  "illness_start_day": 7,
+  "illness_end_day": 11,
+  "reduction": 0.2,
+  "rat_multiplier": 1.0,
+  "illness": true,
+  "announce_factor": null,
+  "ramp_fraction": 0.2,
+  "mode": "sensitivity",
+  "seed": 1,
+  "meals": [
+    [
+      7,
+      45
+    ],
+    [
+      12,
+      70
+    ],
+    [
+      18,
+      80
+    ]
+  ],
+  "false_meal_rule": null,
+  "overestimate_rule": {
+    "cgm_above": 180.0,
+    "days": [
+      7,
+      11
+    ],
+    "factor": 1.5
+  },
+  "false_info": null,
+  "false_info_days": null,
+  "false_info_text": null,
+  "isf_lambda_day": 0.3,
+  "cfg_overrides": {
+    "ISFLambdaDay": 0.3,
+    "ISFAdaptTherapyRef": "init"
+  },
+  "patients": [
+    "adult#001"
+  ],
+  "cases": [
+    "illness",
+    "illness_BB",
+    "illness_no_adapt"
+  ],
+  "run_at": "2026-12-13T16:15:37",
+  "controller_repo": "https://github.com/Sigridtt/AdaptiveControllerMatLab.git",
+  "controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+  "controller_branch": "IFB",
+  "controller_uncommitted_changes": false,
+  "duration_seconds": 82.4
+}

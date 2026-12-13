@@ -97,7 +97,8 @@ during (7-10), recovery (11) and after the illness (12-16).
                                      number of patients worse and better
   analysis_crashes.csv               one row per crashed run: day, time and period of the crash
   analysis_crash_counts.csv          crashes per scenario, controller and period
-  analysis_median_isf.csv            median ISF of PID-IFB adaptive per midnight [mg/dL/U]
+ analysis_median_isf.csv            median s^ (the ISF column of the isf log, dimensionless) of
+                                     PID-IFB adaptive per midnight; crashed runs left out
   analysis_median_isf_relative.csv   the same, each patient's ISF divided by its ISF at the first
                                      adaptation midnight (day LEARNING_DAYS)
   analysis_false_info_boluses.csv    one row per false information event and run: time, announced
@@ -149,6 +150,7 @@ SCENARIOS_TO_RUN = ["base_no_illness", "base",                                  
                     "overestimate_all", "underestimate_all"]                         # S1, S2
 CASES_TO_RUN = ["illness", "illness_no_adapt", "illness_BB"]
 LAMBDA_DAY = 0.3                       # cfg.ISFLambdaDay
+CFG_OVERRIDES = {}                     # further cfg fields of PID-IFB (e.g. simulate_false_info_relative.py)
 OUTPUT_DIR = SIMGLUCOSE_ROOT / "simglucose_results" / "False_Info_Results"
 
 # ================================================================ SCENARIOS
@@ -377,12 +379,13 @@ def simulate(kind, patients, cases, args, out_dir):
         "false_info_days": list(FALSE_INFO_DAYS) if kind in MECHANISM_SCENARIOS else None,
         "false_info_text": MECHANISM_SCENARIOS[kind][1] if kind in MECHANISM_SCENARIOS else None,
         "isf_lambda_day": LAMBDA_DAY,
+        "cfg_overrides": {"ISFLambdaDay": LAMBDA_DAY, **CFG_OVERRIDES},
         "patients": sorted(set(old.get("patients", [])) | set(patients)),
         "cases": sorted(set(old.get("cases", [])) | set(cases)),
         "run_at": datetime.now().isoformat(timespec="seconds"),
     }
     for k in ("days", "illness_start_day", "illness_end_day", "reduction", "seed", "isf_lambda_day",
-              "false_meal_rule", "overestimate_rule", "false_info"):
+            "false_meal_rule", "overestimate_rule", "false_info", "cfg_overrides"):
         if k in old and old[k] != json.loads(json.dumps(meta[k])):
             raise ValueError(f"{mpath} was made with {k} = {old[k]}, this run has {meta[k]}; "
                              "use the same settings, --overwrite or another --out-dir")
@@ -412,7 +415,7 @@ def simulate(kind, patients, cases, args, out_dir):
                 ctrl = BBController()
             else:
                 ctrl = AdaptiveController(engine, controller="adaptive780G", adaptation=case == "illness",
-                                          cfg_overrides={"ISFLambdaDay": LAMBDA_DAY})
+                                          cfg_overrides=meta["cfg_overrides"])
             prm = env.patient._params
             base = {k: float(prm[k]) for k in ("Vmx", "kp3")}
 
@@ -538,6 +541,15 @@ def metrics_table(ax, metrics, meta=None):
         ax.text(0.0, -0.06, "* BGL < 10 mg/dL reached; samples after it are excluded",
                 transform=ax.transAxes, fontsize=TABLE_FONTSIZE - 2, va="top")
 
+def reference_isf(patient, out_dir):
+    """s^_ref: median of the daily estimates of s^ (ISF_day) of PID-IFB adaptive for the patient in
+    Base 1 (no illness, every meal announced as eaten) in the same result folder. It is the value
+    of s^ that matches the patient when s(t) = 1, i.e. the model mismatch. None if not available."""
+    path = out_dir.parent.parent.parent / "base_no_illness" / out_dir.parent.name / patient / f"{patient}_isf.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path)
+    return float(d["ISF_day"].median()) if len(d) else None
 
 def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
     """True factor s(t) and the ISF of PID-IFB adaptive from day 0 (CF/CF0 from the therapy log,
@@ -552,6 +564,8 @@ def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
     if not len(started):
         return
     isf_start = float(started["ISF"].iloc[0])
+    absolute = meta.get("cfg_overrides", {}).get("ISFAdaptTherapyRef") == "init"   # option B
+    ref = 1.0 if absolute else isf_start              # doses scale with s^ (B) or s^/s^_start
     cf0 = None
     tpath = out_dir / f"{patient}_therapy.csv"
     if tpath.exists():
@@ -562,10 +576,15 @@ def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
         label = r"$\hat{s}$ used for the doses"
     else:
         days = np.r_[0.0, started["day"], meta["days"]]
-        used = np.r_[1.0, started["ISF"] / isf_start, started["ISF"].iloc[-1] / isf_start]
+        used = np.r_[1.0, started["ISF"] / ref, started["ISF"].iloc[-1] / ref]
         label = r"$\hat{s}$ used for the doses"
+    s_ref = reference_isf(patient, out_dir)
+    if s_ref is not None:                             # s(t) moved to the scale of the controller model
+        ax.plot(truth["day"], truth["s_true"] * s_ref / ref, color="tab:red", lw=1.5, ls="--",
+                label=r"$s(t)\,\hat{s}_{\mathrm{ref}}$ (Base 1 estimate $\hat{s}_{\mathrm{ref}}$ = "
+                      f"{s_ref:.2f})")
     ax.step(days, used, where="post", color="tab:blue", lw=2, label=label)
-    ax.plot(isf["day"] - 0.5, isf["ISF_day"] / isf_start, "o", color="tab:orange", ms=5,
+    ax.plot(isf["day"] - 0.5, isf["ISF_day"] / ref, "o", color="tab:orange", ms=5,
             label=r"daily estimate of $\hat{s}$, at the day it describes")
     if cf0:
         sec = ax.secondary_yaxis("right", functions=(lambda r: r * cf0, lambda v: v / cf0))
@@ -777,7 +796,7 @@ def collect(base_dir, scenarios):
                 for (a, b), m in run_metrics(hist, ranges).items():
                     rows.append({"scenario": s, "case": c, "patient": p, "a": a, "b": b,
                                  "crashed": crashed, **m})
-                if c == "illness":
+                if c == "illness" and not crashed:      # crashed runs are left out of the medians
                     d = pd.read_csv(pdir / f"{p}_isf.csv")
                     if len(d):
                         d["day"] = ((d["step"] - 1) / SPD).round().astype(int)
