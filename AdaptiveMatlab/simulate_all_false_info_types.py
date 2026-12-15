@@ -541,55 +541,47 @@ def metrics_table(ax, metrics, meta=None):
         ax.text(0.0, -0.06, "* BGL < 10 mg/dL reached; samples after it are excluded",
                 transform=ax.transAxes, fontsize=TABLE_FONTSIZE - 2, va="top")
 
-def reference_isf(patient, out_dir):
-    """s^_ref: median of the daily estimates of s^ (ISF_day) of PID-IFB adaptive for the patient in
-    Base 1 (no illness, every meal announced as eaten) in the same result folder. It is the value
-    of s^ that matches the patient when s(t) = 1, i.e. the model mismatch. None if not available."""
-    path = out_dir.parent.parent.parent / "base_no_illness" / out_dir.parent.name / patient / f"{patient}_isf.csv"
-    if not path.exists():
-        return None
-    d = pd.read_csv(path)
-    return float(d["ISF_day"].median()) if len(d) else None
+
 
 def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
-    """True factor s(t) and the ISF of PID-IFB adaptive from day 0 (CF/CF0 from the therapy log,
-    or the model ISF relative to its value when the adaptation starts), and the daily estimates."""
+    """Left axis: the estimate s^ of PID-IFB adaptive (the s^ applied from each midnight and the
+    daily estimates, as logged). Right axis: the true relative insulin sensitivity s(t), scaled so
+    that s = 1 lies at s^_pre (mean daily estimate before the illness / false information) and
+    both axes start at 0, so that equal heights are equal relative changes. Returns the right axis
+    (None if there is no estimate to scale by; s(t) is then drawn on ax)."""
     ax.axvspan(0, LEARNING_DAYS, color="0.85", alpha=0.5, lw=0,
                label=f"learning period (days 0-{LEARNING_DAYS - 1})")
-    ax.plot(truth["day"], truth["s_true"], color="tab:red", lw=2, label=r"true relative insulin sensitivity $s(t)$")
-    if "illness" not in runs or not len(runs["illness"][2]):
-        return
-    isf = runs["illness"][2]
-    started = isf[isf["day"] >= LEARNING_DAYS - 1e-9]
-    if not len(started):
-        return
-    isf_start = float(started["ISF"].iloc[0])
+    isf = runs["illness"][2] if "illness" in runs else None
+    d0 = meta["illness_start_day"]
+    pre = (isf[isf["day"] <= d0 + 1e-9]["ISF_day"]     # estimates of days 0 to d0-1 (made at midnights 1 to d0)
+           if isf is not None and len(isf) else None)
+    if pre is None or not len(pre):                   # no estimate: s(t) alone, as before
+        ax.plot(truth["day"], truth["s_true"], color="tab:red", lw=2, label=r"true $s(t)$")
+        ax.set_ylabel("relative insulin sensitivity [-]")
+        return None
+    s_pre = float(pre.mean())
     absolute = meta.get("cfg_overrides", {}).get("ISFAdaptTherapyRef") == "init"   # option B
-    ref = 1.0 if absolute else isf_start              # doses scale with s^ (B) or s^/s^_start
-    cf0 = None
-    tpath = out_dir / f"{patient}_therapy.csv"
-    if tpath.exists():
-        ther = pd.read_csv(tpath)
-        cf0 = float(ther["CF"].iloc[0])
-        tday = (ther["step"] - 1).clip(lower=0) * SAMPLE_MIN / 1440.0
-        days, used = np.r_[tday, meta["days"]], np.r_[ther["CF"], ther["CF"].iloc[-1]] / cf0
-        label = r"$\hat{s}$ used for the doses"
-    else:
-        days = np.r_[0.0, started["day"], meta["days"]]
-        used = np.r_[1.0, started["ISF"] / ref, started["ISF"].iloc[-1] / ref]
-        label = r"$\hat{s}$ used for the doses"
-    s_ref = reference_isf(patient, out_dir)
-    if s_ref is not None:                             # s(t) moved to the scale of the controller model
-        ax.plot(truth["day"], truth["s_true"] * s_ref / ref, color="tab:red", lw=1.5, ls="--",
-                label=r"$s(t)\,\hat{s}_{\mathrm{ref}}$ (Base 1 estimate $\hat{s}_{\mathrm{ref}}$ = "
-                      f"{s_ref:.2f})")
+    days = np.r_[0.0, isf["day"], meta["days"]]       # applied from the midnight at the start of the day
+    used = np.r_[1.0, isf["ISF"], isf["ISF"].iloc[-1]]
+    label = (r"$\hat{s}$ used for the doses (left axis)" if absolute else
+             r"$\hat{s}$ used by the model, $U_{\max}$ and PID (left axis; bolus: $\hat{s}/\hat{s}_{\mathrm{start}}$)")
     ax.step(days, used, where="post", color="tab:blue", lw=2, label=label)
-    ax.plot(isf["day"] - 0.5, isf["ISF_day"] / ref, "o", color="tab:orange", ms=5,
-            label=r"daily estimate of $\hat{s}$, at the day it describes")
-    if cf0:
-        sec = ax.secondary_yaxis("right", functions=(lambda r: r * cf0, lambda v: v / cf0))
-        sec.set_ylabel("ISF used [mg/dL/U]")
-
+    ax.plot(isf["day"] - 0.5, isf["ISF_day"], "o", color="tab:orange", ms=5,
+            label=r"daily estimate $\hat{s}_d$, at the middle of the day it describes (left axis)")
+    top = 1.12 * max(float(isf["ISF_day"].max()), float(isf["ISF"].max()), 1.0)
+    ax.set_ylim(0, top)
+    ax.set_ylabel(r"estimate $\hat{s}$")
+    right = ax.twinx()                                # common zero; s = 1 at s^_pre
+    right.set_ylim(0, top / s_pre)
+    right.plot(truth["day"], truth["s_true"], color="tab:red", lw=2,
+               label=r"true relative insulin sensitivity $s(t)$ (right axis)")
+    right.set_ylabel(r"true relative insulin sensitivity $s$", color="tab:red")
+    right.tick_params(axis="y", colors="tab:red")
+    right.spines["right"].set_color("tab:red")
+    #right.text(0.995, 0.02, rf"right axis: $s$ = 1 at $\hat{{s}}_{{\mathrm{{pre}}}}$ = {s_pre:.2f} "
+               #rf"(mean $\hat{{s}}_d$, days 0-{d0 - 1:g}); both axes start at 0",
+               #transform=right.transAxes, ha="right", va="bottom", fontsize=8, color="0.3")
+    return right
 
 def plot_boluses(ax, runs, meta):
     """Meal boluses per controller: thin stems for meals announced as eaten, thick stems with a
@@ -669,11 +661,13 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     if SHOW_MEALS:
         plot_boluses(ax[1], runs, meta)
     truth = next(iter(runs.values()))[1]
-    plot_isf_used(ax[2], patient, truth, runs, meta, out_dir)
-    ax[2].set_ylabel("relative insulin sensitivity [-]")
+    right = plot_isf_used(ax[2], patient, truth, runs, meta, out_dir)
     ax[2].set_xlabel("day")
     ax[2].set_xlim(0, meta["days"])
-    ax[2].legend(loc="lower left", fontsize=8)
+    handles, labels = ax[2].get_legend_handles_labels()
+    if right is not None:                              # s(t) is on the right axis
+        handles, labels = handles + right.get_legend_handles_labels()[0], labels + right.get_legend_handles_labels()[1]
+    (right if right is not None else ax[2]).legend(handles, labels, loc="lower left", fontsize=8)   # on top
     for a in (a for a in ax[:2] if a is not None):
         plt.setp(a.get_xticklabels(), visible=False)
 
