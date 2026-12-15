@@ -1,0 +1,5 @@
+scenario,name,controller,patient,crash_day,crash_time,crash_period
+base_no_illness,Base 1,PID-IFB nonadaptive,child#008,4,17:20,learning (days 0-5)
+base,Base 2,BB controller,child#003,11,02:20,recovery (day 11)
+base,Base 2,PID-IFB nonadaptive,child#003,11,01:40,recovery (day 11)
+base,Base 2,PID-IFB nonadaptive,child#008,4,17:20,before illness (days 0-6)

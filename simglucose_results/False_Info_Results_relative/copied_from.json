@@ -1,0 +1,146 @@
+{
+  "base_no_illness": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\base_no_illness\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "base": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\base\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "overestimate_dinner": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\overestimate_dinner\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "false_meal_15": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\false_meal_15\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "underestimate_dinner": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\underestimate_dinner\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "unannounced_dinner": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\unannounced_dinner\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "early_dinner": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\early_dinner\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "late_dinner": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\late_dinner\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "false_meal_cgm": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\false_meal_cgm\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "overestimate_high": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\overestimate_high\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "overestimate_all": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\overestimate_all\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ],
+  "underestimate_all": [
+    {
+      "files": 210,
+      "source": "C:\\Users\\sigridtt\\OneDrive - NTNU\\Documents\\Master\\simglucose_git\\simglucose_results\\False_Info_Results_absolute\\underestimate_all\\lambda_0.3",
+      "source_controller_commit": "071e39e2ba4c68ae3804674b94bedd6f6abf73be",
+      "cases": [
+        "illness_no_adapt",
+        "illness_BB"
+      ],
+      "copied_at": "2026-12-15T14:09:02"
+    }
+  ]
+}
