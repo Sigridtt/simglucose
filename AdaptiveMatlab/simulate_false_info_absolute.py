@@ -35,7 +35,7 @@ import simulate_all_false_info_types as base
 
 CONTROLLER_CFG = {"ISFAdaptTherapyRef": "init"}            # option B: boluses use s^ itself
 PATIENTS = None                                  # None: all patients (base.PATIENTS)
-OUTPUT_DIR = base.SIMGLUCOSE_ROOT / "simglucose_results" / "False_Info_Results_absolute_adult001"
+OUTPUT_DIR = base.SIMGLUCOSE_ROOT / "simglucose_results" / "False_Info_Results_absolute"
 SOURCE_DIR = base.SIMGLUCOSE_ROOT / "simglucose_results" / "False_Info_Results"
 COPY_CASES = ["illness_no_adapt", "illness_BB"]            # not affected by CONTROLLER_CFG
 RUN_FILES = ["{name}.csv", "{name}_truth.csv", "{name}_isf.csv", "{name}_therapy.csv"]  # _isf.csv: run done
