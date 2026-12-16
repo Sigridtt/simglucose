@@ -38,17 +38,46 @@
     "ISFAdaptTherapyRef": "start"
   },
   "patients": [
-    "adult#001"
+    "adolescent#001",
+    "adolescent#002",
+    "adolescent#003",
+    "adolescent#004",
+    "adolescent#005",
+    "adolescent#006",
+    "adolescent#007",
+    "adolescent#008",
+    "adolescent#009",
+    "adolescent#010",
+    "adult#001",
+    "adult#002",
+    "adult#003",
+    "adult#004",
+    "adult#005",
+    "adult#006",
+    "adult#007",
+    "adult#008",
+    "adult#009",
+    "adult#010",
+    "child#001",
+    "child#002",
+    "child#003",
+    "child#004",
+    "child#005",
+    "child#006",
+    "child#007",
+    "child#008",
+    "child#009",
+    "child#010"
   ],
   "cases": [
     "illness",
     "illness_BB",
     "illness_no_adapt"
   ],
-  "run_at": "2026-12-15T14:09:07",
-  "controller_repo": "https://github.com/Sigridtt/AdaptiveControllerMatLab.git",
+  "run_at": "2026-12-15T15:31:40",
+  "controller_repo": "C:\\Users\\sigridtt\\AppData\\Local\\Temp\\AdaptiveControllerMatLab",
   "controller_commit": "44b62ab4d3af88a8d28149edd902f14ddabdebef",
   "controller_branch": "IFB",
   "controller_uncommitted_changes": false,
-  "duration_seconds": 86.9
+  "duration_seconds": 3986.3
 }

@@ -34,7 +34,7 @@ from datetime import datetime
 import simulate_all_false_info_types as base
 
 CONTROLLER_CFG = {"ISFAdaptScope": "all", "ISFAdaptTherapyRef": "start"}            # option C = dosing uses ŝ/ŝ_start
-PATIENTS = ["adult#001"] #None                                  # None: all patients (base.PATIENTS)
+PATIENTS = None                                  # None: all patients (base.PATIENTS)
 OUTPUT_DIR = base.SIMGLUCOSE_ROOT / "simglucose_results" / "False_Info_Results_relative"
 SOURCE_DIR = base.SIMGLUCOSE_ROOT / "simglucose_results" / "False_Info_Results_absolute"
 COPY_CASES = ["illness_no_adapt", "illness_BB"]            # not affected by CONTROLLER_CFG

@@ -4,13 +4,13 @@ S1-S2) for the simglucose basal-bolus controller and the 780G inspired PID-IFB c
 without the midnight ISF adaptation. Results go to their own folder (OUTPUT_DIR), separate from
 the runs of illness_false_meal_scenarios.py.
 
-    python AdaptiveMatlab/simulate_all_false_info_types.py                   # SCENARIOS_TO_RUN, all cases
-    python AdaptiveMatlab/simulate_all_false_info_types.py --scenarios late_dinner
-    python AdaptiveMatlab/simulate_all_false_info_types.py --patients adult#001 --cases illness_BB
-    python AdaptiveMatlab/simulate_all_false_info_types.py --plot-only       # figures and all CSVs from saved runs
-    python AdaptiveMatlab/simulate_all_false_info_types.py --analysis-only   # only the analysis CSVs
-    python AdaptiveMatlab/simulate_all_false_info_types.py --scenarios late_dinner --overwrite
-    python AdaptiveMatlab/simulate_all_false_info_types.py --controller-repo C:/path/AdaptiveControllerMatLab
+    python simulate_all_false_info_types.py                   # SCENARIOS_TO_RUN, all cases
+    python simulate_all_false_info_types.py --scenarios late_dinner
+    python simulate_all_false_info_types.py --patients adult#001 --cases illness_BB
+    python simulate_all_false_info_types.py --plot-only       # figures and all CSVs from saved runs
+    python simulate_all_false_info_types.py --analysis-only   # only the analysis CSVs
+    python simulate_all_false_info_types.py --scenarios late_dinner --overwrite
+    python simulate_all_false_info_types.py --controller-repo C:/path/AdaptiveControllerMatLab
 
 Runs already saved (patient and case) are not simulated again; --overwrite deletes the scenario's
 folder first. After the simulations the figures and per-scenario metrics are made, then the
@@ -622,8 +622,10 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     for case, (label, colour) in CASE_STYLE.items():
         if case in runs:
             h = runs[case][0]
-            ax[0].plot(h["day"], h["BG"], lw=0.8, color=colour, alpha=0.9 if case == "illness" else 0.8,
-                       label=label)
+            ax[0].plot(h["day"], h["BG"], color=colour, label=label,
+                       lw=0.9 if case == "illness" else 0.7,
+                       alpha=0.9 if case == "illness" else 0.45,
+                       zorder=5 if case == "illness" else 3)
             t = announcement_table(h)
             false = t[(t["announced_g"] > 1.0) & (t["kind"] != "as eaten")]
             if SHOW_MEALS and len(false) and not meta.get("announce_factor"):   # stress tests: every meal, no stars
@@ -638,6 +640,36 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     for y in (70, 180):
         ax[0].axhline(y, color="tab:green", ls="--", lw=0.8)
     ax[0].set_ylabel("BGL [mg/dL]")
+    # ---- insulin dosing of the adaptive controller, in a reserved band at the top ----
+    if "illness" in runs:
+        hd    = runs["illness"][0]
+        basal = hd["basal"].fillna(0).to_numpy(float)
+        bolus = hd["bolus"].fillna(0).to_numpy(float)
+        ann   = hd["CHO_announced"].fillna(0).to_numpy(float) if "CHO_announced" in hd else np.zeros(len(hd))
+        dd    = hd["day"].to_numpy(float)
+        st    = (hd["Time"].iloc[1] - hd["Time"].iloc[0]).total_seconds() / 60
+        win   = int(round(BOLUS_WINDOW_MIN / st))
+        meal  = np.zeros(len(hd), bool)
+        for i in np.flatnonzero(ann > 0):
+            meal[i:i + win + 1] = True
+        mt    = announcement_table(hd)
+        mt    = mt[mt["announced_g"] > 1.0]                 # meal boluses (summed per meal)
+        corr  = (bolus > 0) & ~meal                         # corrections = bolus outside meal windows
+        basal_uh = basal * 60.0 / st                        # U/step -> U/h: basal as a visible rate line
+
+        gmin = min(runs[c][0]["BG"].min() for c in runs)
+        gmax = max(runs[c][0]["BG"].max() for c in runs)
+        ax[0].set_ylim(max(0.0, gmin - 5), gmax / 0.72)     # glucose in the bottom ~72 %, top ~28 % free
+
+        axd = ax[0].twinx()
+        axd.vlines(dd[corr], 0, bolus[corr],    color="goldenrod", lw=1.1, label="correction", zorder=2)
+        axd.vlines(mt["day"], 0, mt["bolus_U"], color="tab:red",   lw=1.5, label="meal bolus", zorder=3)
+        axd.step(dd, basal_uh, where="mid",     color="tab:blue",  lw=1.0, label="basal [U/h]", zorder=4)
+        dmax = max(mt["bolus_U"].max() if len(mt) else 0.0,
+                   bolus[corr].max() if corr.any() else 0.0, basal_uh.max(), 1e-6)
+        axd.set_ylim(dmax / 0.26, 0)                        # dosing confined to the top ~26 %, 0 at the top
+        axd.set_ylabel("insulin  [U stems,  U/h basal]")
+        axd.legend(loc="upper left", fontsize=8, ncol=3)
     title = f"{THESIS_NAME.get(kind, kind)}: " + ("illness" if meta.get("illness", True) else "no illness")
     if meta.get("announce_factor") not in (None, 1.0):
         title += f", every meal announced {meta['announce_factor']:g} x what is eaten"
