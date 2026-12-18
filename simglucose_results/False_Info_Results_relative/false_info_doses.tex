@@ -1,0 +1,57 @@
+\begin{table}[htbp]
+\centering
+\caption{Insulin given for the false information: the meal bolus at each false-information event, the bolus the same controller gave for the same meal in the reference scenario, and their difference. Median [IQR] over all events of all virtual patients ($n$ events). A meal that was eaten without being announced gives a bolus of 0~U.}
+\label{tab:false_info_doses}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+ & Event & Controller & $n$ & Bolus [U] & Extra vs.\ reference [U] \\
+\midrule
+M5 & announced, not eaten & BB controller & 120 & 6.41 {\footnotesize [3.81, 10.00]} & +0.00 {\footnotesize [+0.00, +0.00]} \\
+ &  & PID-IFB adaptive & 120 & 5.68 {\footnotesize [3.50, 10.34]} & +0.00 {\footnotesize [-0.22, +0.58]} \\
+ &  & PID-IFB nonadaptive & 120 & 5.60 {\footnotesize [3.13, 10.30]} & +0.00 {\footnotesize [-0.28, +0.60]} \\
+ & not announced & BB controller & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -6.41 {\footnotesize [-10.00, -3.81]} \\
+ &  & PID-IFB adaptive & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -5.35 {\footnotesize [-10.12, -2.05]} \\
+ &  & PID-IFB nonadaptive & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -5.18 {\footnotesize [-9.63, +0.00]} \\
+\midrule
+M2 & announced, not eaten & BB controller & 120 & 4.00 {\footnotesize [2.22, 5.93]} & +4.00 {\footnotesize [+2.22, +5.93]} \\
+ &  & PID-IFB adaptive & 120 & 2.90 {\footnotesize [1.59, 5.65]} & +2.90 {\footnotesize [+1.59, +5.65]} \\
+ &  & PID-IFB nonadaptive & 120 & 2.52 {\footnotesize [0.92, 5.47]} & +2.52 {\footnotesize [+0.92, +5.47]} \\
+\midrule
+R1 & announced, not eaten & BB controller & 260 & 9.74 {\footnotesize [6.62, 15.13]} & +9.74 {\footnotesize [+6.62, +15.13]} \\
+ &  & PID-IFB adaptive & 170 & 11.20 {\footnotesize [7.10, 17.06]} & +11.20 {\footnotesize [+7.10, +17.06]} \\
+ &  & PID-IFB nonadaptive & 225 & 10.66 {\footnotesize [7.21, 16.75]} & +10.66 {\footnotesize [+7.21, +16.75]} \\
+\midrule
+M6 & announced, not eaten & BB controller & 120 & 6.41 {\footnotesize [3.93, 10.00]} & +0.00 {\footnotesize [+0.00, +0.00]} \\
+ &  & PID-IFB adaptive & 120 & 6.24 {\footnotesize [4.32, 10.86]} & +0.87 {\footnotesize [+0.29, +1.90]} \\
+ &  & PID-IFB nonadaptive & 120 & 6.07 {\footnotesize [4.08, 10.53]} & +0.78 {\footnotesize [+0.12, +1.82]} \\
+ & not announced & BB controller & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -6.41 {\footnotesize [-10.00, -3.81]} \\
+ &  & PID-IFB adaptive & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -5.35 {\footnotesize [-10.12, -2.05]} \\
+ &  & PID-IFB nonadaptive & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -5.18 {\footnotesize [-9.63, +0.00]} \\
+\midrule
+S1 & overestimated & BB controller & 1530 & 8.00 {\footnotesize [4.82, 13.33]} & +2.50 {\footnotesize [+1.61, +4.44]} \\
+ &  & PID-IFB adaptive & 1530 & 6.36 {\footnotesize [3.91, 11.33]} & +2.24 {\footnotesize [+1.24, +3.97]} \\
+ &  & PID-IFB nonadaptive & 1530 & 5.98 {\footnotesize [3.26, 10.76]} & +2.15 {\footnotesize [+1.02, +3.74]} \\
+\midrule
+M1 & overestimated & BB controller & 120 & 9.62 {\footnotesize [5.71, 15.00]} & +3.20 {\footnotesize [+1.91, +5.00]} \\
+ &  & PID-IFB adaptive & 120 & 8.36 {\footnotesize [4.84, 15.26]} & +2.91 {\footnotesize [+1.49, +5.23]} \\
+ &  & PID-IFB nonadaptive & 120 & 7.91 {\footnotesize [0.00, 14.48]} & +2.68 {\footnotesize [+0.00, +5.00]} \\
+\midrule
+R2 & overestimated & BB controller & 197 & 11.34 {\footnotesize [8.28, 18.97]} & +2.04 {\footnotesize [+1.27, +4.00]} \\
+ &  & PID-IFB adaptive & 56 & 17.20 {\footnotesize [9.79, 25.50]} & +3.86 {\footnotesize [+2.24, +5.85]} \\
+ &  & PID-IFB nonadaptive & 113 & 14.31 {\footnotesize [8.14, 20.98]} & +2.91 {\footnotesize [+1.86, +5.00]} \\
+\midrule
+M4 & not announced & BB controller & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -6.41 {\footnotesize [-10.00, -3.81]} \\
+ &  & PID-IFB adaptive & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -5.35 {\footnotesize [-10.12, -2.05]} \\
+ &  & PID-IFB nonadaptive & 120 & 0.00 {\footnotesize [0.00, 0.00]} & -5.18 {\footnotesize [-9.63, +0.00]} \\
+\midrule
+S2 & underestimated & BB controller & 1530 & 2.90 {\footnotesize [1.75, 5.00]} & -1.94 {\footnotesize [-3.51, -1.25]} \\
+ &  & PID-IFB adaptive & 1530 & 2.34 {\footnotesize [1.02, 4.38]} & -2.52 {\footnotesize [-4.35, -1.31]} \\
+ &  & PID-IFB nonadaptive & 1530 & 2.32 {\footnotesize [0.99, 4.34]} & -2.50 {\footnotesize [-4.32, -1.16]} \\
+\midrule
+M3 & underestimated & BB controller & 120 & 3.20 {\footnotesize [1.91, 5.00]} & -3.20 {\footnotesize [-5.00, -1.91]} \\
+ &  & PID-IFB adaptive & 120 & 2.74 {\footnotesize [0.00, 5.28]} & -2.78 {\footnotesize [-5.04, -0.84]} \\
+ &  & PID-IFB nonadaptive & 120 & 2.54 {\footnotesize [0.00, 5.05]} & -2.51 {\footnotesize [-5.00, +0.00]} \\
+\bottomrule
+\end{tabular}
+\end{table}

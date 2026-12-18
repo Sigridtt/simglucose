@@ -1,0 +1,37 @@
+scenario,name,kind,controller,n_events,n_patients,median_bolus_U,q1_bolus_U,q3_bolus_U,median_reference_U,median_extra_U,q1_extra_U,q3_extra_U
+early_dinner,M5,"announced, not eaten",BB controller,120,30,6.41,3.81,10.0,6.41,0.0,0.0,0.0
+early_dinner,M5,"announced, not eaten",PID-IFB adaptive,120,30,5.68,3.5,10.34,5.35,0.0,-0.22,0.58
+early_dinner,M5,"announced, not eaten",PID-IFB nonadaptive,120,30,5.6,3.13,10.3,5.18,0.0,-0.28,0.6
+early_dinner,M5,not announced,BB controller,120,30,0.0,0.0,0.0,6.41,-6.41,-10.0,-3.81
+early_dinner,M5,not announced,PID-IFB adaptive,120,30,0.0,0.0,0.0,5.35,-5.35,-10.12,-2.05
+early_dinner,M5,not announced,PID-IFB nonadaptive,120,30,0.0,0.0,0.0,5.18,-5.18,-9.63,0.0
+false_meal_15,M2,"announced, not eaten",BB controller,120,30,4.0,2.22,5.93,0.0,4.0,2.22,5.93
+false_meal_15,M2,"announced, not eaten",PID-IFB adaptive,120,30,2.9,1.59,5.65,0.0,2.9,1.59,5.65
+false_meal_15,M2,"announced, not eaten",PID-IFB nonadaptive,120,30,2.52,0.92,5.47,0.0,2.52,0.92,5.47
+false_meal_cgm,R1,"announced, not eaten",BB controller,260,30,9.74,6.62,15.13,0.0,9.74,6.62,15.13
+false_meal_cgm,R1,"announced, not eaten",PID-IFB adaptive,170,28,11.2,7.1,17.06,0.0,11.2,7.1,17.06
+false_meal_cgm,R1,"announced, not eaten",PID-IFB nonadaptive,225,28,10.66,7.21,16.75,0.0,10.66,7.21,16.75
+late_dinner,M6,"announced, not eaten",BB controller,120,30,6.41,3.93,10.0,6.41,0.0,0.0,0.0
+late_dinner,M6,"announced, not eaten",PID-IFB adaptive,120,30,6.24,4.32,10.86,5.35,0.87,0.29,1.9
+late_dinner,M6,"announced, not eaten",PID-IFB nonadaptive,120,30,6.07,4.08,10.53,5.18,0.78,0.12,1.82
+late_dinner,M6,not announced,BB controller,120,30,0.0,0.0,0.0,6.41,-6.41,-10.0,-3.81
+late_dinner,M6,not announced,PID-IFB adaptive,120,30,0.0,0.0,0.0,5.35,-5.35,-10.12,-2.05
+late_dinner,M6,not announced,PID-IFB nonadaptive,120,30,0.0,0.0,0.0,5.18,-5.18,-9.63,0.0
+overestimate_all,S1,overestimated,BB controller,1530,30,8.0,4.82,13.33,5.33,2.5,1.61,4.44
+overestimate_all,S1,overestimated,PID-IFB adaptive,1530,30,6.36,3.91,11.33,4.84,2.24,1.24,3.97
+overestimate_all,S1,overestimated,PID-IFB nonadaptive,1530,30,5.98,3.26,10.76,4.79,2.15,1.02,3.74
+overestimate_dinner,M1,overestimated,BB controller,120,30,9.62,5.71,15.0,6.41,3.2,1.91,5.0
+overestimate_dinner,M1,overestimated,PID-IFB adaptive,120,30,8.36,4.84,15.26,5.35,2.91,1.49,5.23
+overestimate_dinner,M1,overestimated,PID-IFB nonadaptive,120,30,7.91,0.0,14.48,5.18,2.68,0.0,5.0
+overestimate_high,R2,overestimated,BB controller,197,30,11.34,8.28,18.97,9.41,2.04,1.27,4.0
+overestimate_high,R2,overestimated,PID-IFB adaptive,56,20,17.2,9.79,25.5,11.98,3.86,2.24,5.85
+overestimate_high,R2,overestimated,PID-IFB nonadaptive,113,28,14.31,8.14,20.98,11.25,2.91,1.86,5.0
+unannounced_dinner,M4,not announced,BB controller,120,30,0.0,0.0,0.0,6.41,-6.41,-10.0,-3.81
+unannounced_dinner,M4,not announced,PID-IFB adaptive,120,30,0.0,0.0,0.0,5.35,-5.35,-10.12,-2.05
+unannounced_dinner,M4,not announced,PID-IFB nonadaptive,120,30,0.0,0.0,0.0,5.18,-5.18,-9.63,0.0
+underestimate_all,S2,underestimated,BB controller,1530,30,2.9,1.75,5.0,5.33,-1.94,-3.51,-1.25
+underestimate_all,S2,underestimated,PID-IFB adaptive,1530,30,2.34,1.02,4.38,4.84,-2.52,-4.35,-1.31
+underestimate_all,S2,underestimated,PID-IFB nonadaptive,1530,30,2.32,0.99,4.34,4.79,-2.5,-4.32,-1.16
+underestimate_dinner,M3,underestimated,BB controller,120,30,3.2,1.91,5.0,6.41,-3.2,-5.0,-1.91
+underestimate_dinner,M3,underestimated,PID-IFB adaptive,120,30,2.74,0.0,5.28,5.35,-2.78,-5.04,-0.84
+underestimate_dinner,M3,underestimated,PID-IFB nonadaptive,120,30,2.54,0.0,5.05,5.18,-2.51,-5.0,0.0

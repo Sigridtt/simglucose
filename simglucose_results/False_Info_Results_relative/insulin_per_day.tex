@@ -1,0 +1,191 @@
+\begin{table}[htbp]
+\centering
+\caption{Insulin delivery per period and controller, in U/day: basal, meal bolus, correction bolus and total, median over the virtual patients that did not reach BGL $<$ 10~mg/dL ($n$). The last row of each period is the paired difference PID-IFB adaptive $-$ PID-IFB nonadaptive for the same patient, median, with the difference as a percentage of the nonadaptive median in brackets. A bolus is a meal bolus if an announcement was made within 15~min before it, and a correction otherwise.}
+\label{tab:insulin_per_day}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+ & Period & Controller & Basal & Meal bolus & Correction & Total \\
+\midrule
+Base 1 & learning (days 0-5) & PID-IFB adaptive & 10.54 & 14.72 & 9.72 & 35.94 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 10.54 & 14.72 & 9.72 & 35.94 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.29 \\
+ & adaptation active (days 6-16) & PID-IFB adaptive & 10.35 & 14.09 & 7.41 & 34.94 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.56 {\footnotesize [-5\%]} & +0.45 {\footnotesize [+3\%]} & -0.38 {\footnotesize [-4\%]} & -0.36 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 11.19 & 14.58 & 8.49 & 35.03 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.02 \\
+\midrule
+Base 2 & before (days 0-6) & PID-IFB adaptive & 11.66 & 14.60 & 8.71 & 35.79 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.00 {\footnotesize [-0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & -0.00 {\footnotesize [-0\%]} \\
+ &  & PID-IFB nonadaptive & 10.82 & 14.58 & 9.66 & 36.53 \\
+ &  & BB controller & 18.89 & 16.25 & 0.00 & 36.90 \\
+ & illness (days 7-10) & PID-IFB adaptive & 21.33 & 17.44 & 24.71 & 67.24 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +8.59 {\footnotesize [+67\%]} & -2.57 {\footnotesize [-12\%]} & +5.71 {\footnotesize [+31\%]} & +13.17 {\footnotesize [+25\%]} \\
+ &  & PID-IFB nonadaptive & 11.61 & 24.62 & 19.57 & 55.48 \\
+ &  & BB controller & 18.89 & 25.86 & 0.00 & 45.09 \\
+ & recovery (day 11) & PID-IFB adaptive & 14.91 & 8.77 & 14.48 & 41.18 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +4.19 {\footnotesize [+36\%]} & -5.67 {\footnotesize [-34\%]} & +6.81 {\footnotesize [+65\%]} & +3.77 {\footnotesize [+11\%]} \\
+ &  & PID-IFB nonadaptive & 9.24 & 15.27 & 11.04 & 34.44 \\
+ &  & BB controller & 18.89 & 16.25 & 0.00 & 37.06 \\
+ & after (days 12-16) & PID-IFB adaptive & 11.45 & 14.91 & 7.07 & 34.70 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.01 {\footnotesize [+0\%]} & -0.12 {\footnotesize [-1\%]} & -0.09 {\footnotesize [-1\%]} & +0.12 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 12.00 & 15.56 & 8.23 & 35.87 \\
+ &  & BB controller & 18.87 & 16.25 & 0.00 & 36.47 \\
+\midrule
+M1 & before (days 0-6) & PID-IFB adaptive & 10.51 & 14.57 & 9.64 & 35.79 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 10.51 & 14.57 & 9.50 & 35.79 \\
+ &  & BB controller & 20.06 & 16.25 & 0.00 & 36.90 \\
+ & false information (days 7-10) & PID-IFB adaptive & 9.63 & 17.58 & 6.28 & 37.97 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.87 {\footnotesize [-8\%]} & +0.54 {\footnotesize [+3\%]} & -0.27 {\footnotesize [-4\%]} & -0.62 {\footnotesize [-2\%]} \\
+ &  & PID-IFB nonadaptive & 11.25 & 17.26 & 7.51 & 38.59 \\
+ &  & BB controller & 20.06 & 19.58 & 0.00 & 40.58 \\
+ & recovery (day 11) & PID-IFB adaptive & 7.91 & 15.50 & 8.88 & 34.69 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -1.06 {\footnotesize [-11\%]} & +0.91 {\footnotesize [+6\%]} & -0.95 {\footnotesize [-9\%]} & -1.08 {\footnotesize [-3\%]} \\
+ &  & PID-IFB nonadaptive & 9.39 & 14.64 & 10.22 & 34.02 \\
+ &  & BB controller & 20.06 & 16.25 & 0.00 & 36.31 \\
+ & after (days 12-16) & PID-IFB adaptive & 10.53 & 14.49 & 7.87 & 35.08 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.55 {\footnotesize [-5\%]} & +0.47 {\footnotesize [+3\%]} & -0.36 {\footnotesize [-4\%]} & -0.37 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 11.99 & 14.76 & 8.76 & 35.00 \\
+ &  & BB controller & 20.05 & 16.25 & 0.00 & 36.47 \\
+\midrule
+M2 & before (days 0-6) & PID-IFB adaptive & 10.51 & 14.57 & 9.64 & 35.79 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 10.82 & 14.58 & 9.66 & 36.53 \\
+ &  & BB controller & 20.99 & 16.54 & 0.00 & 39.34 \\
+ & false information (days 7-10) & PID-IFB adaptive & 8.66 & 16.58 & 8.62 & 34.25 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -1.46 {\footnotesize [-14\%]} & +0.47 {\footnotesize [+3\%]} & -0.14 {\footnotesize [-2\%]} & -0.97 {\footnotesize [-3\%]} \\
+ &  & PID-IFB nonadaptive & 10.05 & 16.63 & 9.48 & 36.88 \\
+ &  & BB controller & 20.99 & 20.56 & 0.00 & 42.20 \\
+ & recovery (day 11) & PID-IFB adaptive & 7.26 & 15.75 & 8.27 & 31.77 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -1.76 {\footnotesize [-20\%]} & +1.29 {\footnotesize [+8\%]} & -1.29 {\footnotesize [-12\%]} & -1.46 {\footnotesize [-4\%]} \\
+ &  & PID-IFB nonadaptive & 8.87 & 15.56 & 10.47 & 34.53 \\
+ &  & BB controller & 20.99 & 16.59 & 0.00 & 39.38 \\
+ & after (days 12-16) & PID-IFB adaptive & 10.46 & 14.67 & 7.76 & 34.99 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.59 {\footnotesize [-5\%]} & +0.53 {\footnotesize [+3\%]} & -0.37 {\footnotesize [-4\%]} & -0.28 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 12.00 & 15.53 & 8.35 & 35.87 \\
+ &  & BB controller & 20.97 & 16.33 & 0.00 & 39.11 \\
+\midrule
+M3 & before (days 0-6) & PID-IFB adaptive & 10.51 & 14.57 & 9.64 & 35.79 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 10.51 & 14.57 & 9.50 & 35.79 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.24 \\
+ & false information (days 7-10) & PID-IFB adaptive & 11.41 & 11.93 & 9.06 & 34.37 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.02 {\footnotesize [+0\%]} & +0.06 {\footnotesize [+0\%]} & -0.03 {\footnotesize [-0\%]} & -0.02 {\footnotesize [-0\%]} \\
+ &  & PID-IFB nonadaptive & 11.17 & 12.54 & 8.76 & 34.23 \\
+ &  & BB controller & 18.76 & 12.42 & 0.00 & 32.59 \\
+ & recovery (day 11) & PID-IFB adaptive & 9.36 & 14.07 & 10.77 & 34.10 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.10 {\footnotesize [+1\%]} & -0.15 {\footnotesize [-1\%]} & +0.13 {\footnotesize [+1\%]} & +0.21 {\footnotesize [+1\%]} \\
+ &  & PID-IFB nonadaptive & 9.28 & 14.12 & 10.56 & 33.90 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.48 \\
+ & after (days 12-16) & PID-IFB adaptive & 10.73 & 14.26 & 7.84 & 35.07 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.30 {\footnotesize [-2\%]} & +0.40 {\footnotesize [+3\%]} & -0.36 {\footnotesize [-4\%]} & -0.29 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 11.99 & 14.78 & 8.90 & 35.00 \\
+ &  & BB controller & 18.75 & 15.62 & 0.00 & 36.02 \\
+\midrule
+M4 & before (days 0-6) & PID-IFB adaptive & 10.51 & 14.57 & 9.64 & 35.79 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 10.51 & 14.57 & 9.50 & 35.79 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.24 \\
+ & false information (days 7-10) & PID-IFB adaptive & 11.19 & 9.40 & 12.87 & 34.82 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.25 {\footnotesize [+2\%]} & -0.08 {\footnotesize [-1\%]} & +0.08 {\footnotesize [+1\%]} & +0.31 {\footnotesize [+1\%]} \\
+ &  & PID-IFB nonadaptive & 11.24 & 9.48 & 11.59 & 34.24 \\
+ &  & BB controller & 18.76 & 9.39 & 0.00 & 29.55 \\
+ & recovery (day 11) & PID-IFB adaptive & 9.50 & 13.82 & 10.27 & 33.83 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.45 {\footnotesize [+5\%]} & -0.37 {\footnotesize [-3\%]} & +0.16 {\footnotesize [+2\%]} & +0.82 {\footnotesize [+2\%]} \\
+ &  & PID-IFB nonadaptive & 8.90 & 14.06 & 9.99 & 33.46 \\
+ &  & BB controller & 18.76 & 16.59 & 0.00 & 36.76 \\
+ & after (days 12-16) & PID-IFB adaptive & 10.92 & 14.22 & 7.84 & 34.63 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.34 {\footnotesize [-3\%]} & +0.24 {\footnotesize [+2\%]} & -0.30 {\footnotesize [-4\%]} & -0.38 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 11.99 & 14.80 & 8.76 & 35.00 \\
+ &  & BB controller & 18.75 & 15.62 & 0.00 & 36.02 \\
+\midrule
+M5 & before (days 0-6) & PID-IFB adaptive & 10.82 & 14.58 & 9.73 & 36.52 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 10.82 & 14.58 & 9.66 & 36.53 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.24 \\
+ & false information (days 7-10) & PID-IFB adaptive & 10.85 & 15.59 & 8.31 & 36.67 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.43 {\footnotesize [-4\%]} & +0.20 {\footnotesize [+1\%]} & -0.23 {\footnotesize [-3\%]} & -0.39 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 11.45 & 14.79 & 8.85 & 36.69 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 35.95 \\
+ & recovery (day 11) & PID-IFB adaptive & 8.77 & 15.81 & 8.78 & 35.28 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.60 {\footnotesize [-6\%]} & +0.40 {\footnotesize [+2\%]} & -0.37 {\footnotesize [-4\%]} & -0.42 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 9.38 & 15.52 & 10.36 & 34.82 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.43 \\
+ & after (days 12-16) & PID-IFB adaptive & 10.95 & 14.76 & 7.90 & 35.73 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.48 {\footnotesize [-4\%]} & +0.42 {\footnotesize [+3\%]} & -0.44 {\footnotesize [-5\%]} & -0.35 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 12.00 & 15.56 & 8.42 & 35.87 \\
+ &  & BB controller & 18.75 & 15.62 & 0.00 & 36.02 \\
+\midrule
+M6 & before (days 0-6) & PID-IFB adaptive & 10.51 & 14.57 & 9.64 & 35.79 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 10.51 & 14.57 & 9.50 & 35.79 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 36.24 \\
+ & false information (days 7-10) & PID-IFB adaptive & 10.39 & 15.80 & 5.78 & 35.62 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.33 {\footnotesize [-3\%]} & +0.17 {\footnotesize [+1\%]} & -0.28 {\footnotesize [-4\%]} & -0.30 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 11.90 & 15.30 & 6.61 & 35.81 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 35.95 \\
+ & recovery (day 11) & PID-IFB adaptive & 8.95 & 15.14 & 8.61 & 35.05 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.34 {\footnotesize [-4\%]} & +0.25 {\footnotesize [+2\%]} & -0.10 {\footnotesize [-1\%]} & -0.23 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 9.39 & 14.55 & 10.25 & 35.21 \\
+ &  & BB controller & 18.76 & 15.62 & 0.00 & 35.95 \\
+ & after (days 12-16) & PID-IFB adaptive & 10.57 & 14.30 & 7.89 & 34.60 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.46 {\footnotesize [-4\%]} & +0.44 {\footnotesize [+3\%]} & -0.44 {\footnotesize [-5\%]} & -0.41 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 11.99 & 14.81 & 8.74 & 35.01 \\
+ &  & BB controller & 18.75 & 15.62 & 0.00 & 36.02 \\
+\midrule
+R1 & before (days 0-6) & PID-IFB adaptive & 11.12 & 14.57 & 7.88 & 34.63 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.00 {\footnotesize [-0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 11.12 & 14.60 & 9.50 & 35.79 \\
+ &  & BB controller & 20.06 & 15.00 & 0.00 & 35.58 \\
+ & illness (days 7-10) & PID-IFB adaptive & 16.60 & 29.77 & 11.89 & 64.94 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +6.09 {\footnotesize [+66\%]} & -3.04 {\footnotesize [-8\%]} & +4.24 {\footnotesize [+52\%]} & +7.33 {\footnotesize [+13\%]} \\
+ &  & PID-IFB nonadaptive & 10.64 & 40.24 & 8.12 & 59.75 \\
+ &  & BB controller & 20.06 & 38.64 & 0.00 & 56.18 \\
+ & recovery (day 11) & PID-IFB adaptive & 13.42 & 8.50 & 13.96 & 37.42 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +3.89 {\footnotesize [+41\%]} & -5.45 {\footnotesize [-39\%]} & +4.71 {\footnotesize [+45\%]} & +1.69 {\footnotesize [+5\%]} \\
+ &  & PID-IFB nonadaptive & 9.56 & 16.46 & 11.26 & 33.30 \\
+ &  & BB controller & 20.06 & 15.00 & 0.00 & 35.58 \\
+ & after (days 12-16) & PID-IFB adaptive & 11.42 & 13.88 & 7.29 & 33.62 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.07 {\footnotesize [+1\%]} & -0.13 {\footnotesize [-1\%]} & +0.06 {\footnotesize [+1\%]} & +0.09 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 11.99 & 16.32 & 8.92 & 35.01 \\
+ &  & BB controller & 20.05 & 15.00 & 0.00 & 35.58 \\
+\midrule
+R2 & before (days 0-6) & PID-IFB adaptive & 11.66 & 14.60 & 8.71 & 35.79 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.00 {\footnotesize [-0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & -0.00 {\footnotesize [-0\%]} \\
+ &  & PID-IFB nonadaptive & 10.82 & 14.58 & 9.66 & 36.53 \\
+ &  & BB controller & 18.89 & 16.25 & 0.00 & 36.90 \\
+ & illness (days 7-10) & PID-IFB adaptive & 18.31 & 18.35 & 22.56 & 67.03 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +7.57 {\footnotesize [+60\%]} & -2.85 {\footnotesize [-11\%]} & +5.57 {\footnotesize [+31\%]} & +9.25 {\footnotesize [+17\%]} \\
+ &  & PID-IFB nonadaptive & 11.61 & 27.80 & 19.00 & 55.96 \\
+ &  & BB controller & 18.89 & 30.08 & 0.00 & 49.86 \\
+ & recovery (day 11) & PID-IFB adaptive & 15.23 & 8.83 & 14.07 & 40.82 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +4.19 {\footnotesize [+36\%]} & -6.36 {\footnotesize [-39\%]} & +5.97 {\footnotesize [+59\%]} & +3.36 {\footnotesize [+10\%]} \\
+ &  & PID-IFB nonadaptive & 9.24 & 15.27 & 10.73 & 34.43 \\
+ &  & BB controller & 18.89 & 16.25 & 0.00 & 37.06 \\
+ & after (days 12-16) & PID-IFB adaptive & 11.41 & 15.00 & 7.40 & 34.71 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.04 {\footnotesize [+0\%]} & -0.10 {\footnotesize [-1\%]} & -0.08 {\footnotesize [-1\%]} & +0.11 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 12.00 & 15.56 & 8.23 & 35.87 \\
+ &  & BB controller & 18.87 & 16.25 & 0.00 & 36.47 \\
+\midrule
+S1 & learning (days 0-5) & PID-IFB adaptive & 9.94 & 19.43 & 7.36 & 39.82 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 9.30 & 19.12 & 7.36 & 36.55 \\
+ &  & BB controller & 20.06 & 24.38 & 0.00 & 46.21 \\
+ & adaptation active (days 6-16) & PID-IFB adaptive & 8.44 & 21.77 & 4.52 & 37.17 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -1.10 {\footnotesize [-11\%]} & +0.58 {\footnotesize [+3\%]} & -0.17 {\footnotesize [-3\%]} & -0.54 {\footnotesize [-1\%]} \\
+ &  & PID-IFB nonadaptive & 9.66 & 21.35 & 5.76 & 35.70 \\
+ &  & BB controller & 20.06 & 24.38 & 0.00 & 46.20 \\
+\midrule
+S2 & learning (days 0-5) & PID-IFB adaptive & 11.88 & 7.86 & 13.17 & 35.34 \\
+ & & {\itshape adaptive $-$ nonadaptive} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} & +0.00 {\footnotesize [+0\%]} \\
+ &  & PID-IFB nonadaptive & 11.80 & 7.80 & 13.05 & 34.75 \\
+ &  & BB controller & 18.76 & 9.55 & 0.00 & 29.13 \\
+ & adaptation active (days 6-16) & PID-IFB adaptive & 11.77 & 7.92 & 12.89 & 34.85 \\
+ & & {\itshape adaptive $-$ nonadaptive} & -0.05 {\footnotesize [-0\%]} & +0.08 {\footnotesize [+1\%]} & -0.13 {\footnotesize [-1\%]} & -0.03 {\footnotesize [-0\%]} \\
+ &  & PID-IFB nonadaptive & 11.68 & 8.04 & 12.80 & 34.11 \\
+ &  & BB controller & 18.76 & 9.13 & 0.00 & 28.54 \\
+\bottomrule
+\end{tabular}
+\end{table}

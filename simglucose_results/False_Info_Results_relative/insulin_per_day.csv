@@ -1,0 +1,127 @@
+scenario,name,period,controller,n,median_basal,median_meal,median_corr,median_total,n_paired,d_basal,d_basal_pct,n_more_basal,d_meal,d_meal_pct,n_more_meal,d_corr,d_corr_pct,n_more_corr,d_total,d_total_pct,n_more_total
+base_no_illness,Base 1,learning (days 0-5),PID-IFB adaptive,29,10.54,14.72,9.72,35.94,29.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+base_no_illness,Base 1,learning (days 0-5),PID-IFB nonadaptive,29,10.54,14.72,9.72,35.94,,,,,,,,,,,,,
+base_no_illness,Base 1,learning (days 0-5),BB controller,30,18.76,15.62,0.0,36.29,,,,,,,,,,,,,
+base_no_illness,Base 1,adaptation active (days 6-16),PID-IFB adaptive,29,10.35,14.09,7.41,34.94,29.0,-0.56,-5.0,5.0,0.45,3.1,25.0,-0.38,-4.5,10.0,-0.36,-1.0,5.0
+base_no_illness,Base 1,adaptation active (days 6-16),PID-IFB nonadaptive,29,11.19,14.58,8.49,35.03,,,,,,,,,,,,,
+base_no_illness,Base 1,adaptation active (days 6-16),BB controller,30,18.76,15.62,0.0,36.02,,,,,,,,,,,,,
+base,Base 2,before (days 0-6),PID-IFB adaptive,21,11.66,14.6,8.71,35.79,21.0,-0.0,-0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,-0.0,-0.0,5.0
+base,Base 2,before (days 0-6),PID-IFB nonadaptive,28,10.82,14.58,9.66,36.53,,,,,,,,,,,,,
+base,Base 2,before (days 0-6),BB controller,29,18.89,16.25,0.0,36.9,,,,,,,,,,,,,
+base,Base 2,illness (days 7-10),PID-IFB adaptive,21,21.33,17.44,24.71,67.24,21.0,8.59,67.4,21.0,-2.57,-11.6,0.0,5.71,30.7,19.0,13.17,24.8,21.0
+base,Base 2,illness (days 7-10),PID-IFB nonadaptive,28,11.61,24.62,19.57,55.48,,,,,,,,,,,,,
+base,Base 2,illness (days 7-10),BB controller,29,18.89,25.86,0.0,45.09,,,,,,,,,,,,,
+base,Base 2,recovery (day 11),PID-IFB adaptive,21,14.91,8.77,14.48,41.18,21.0,4.19,35.7,19.0,-5.67,-34.4,0.0,6.81,64.8,17.0,3.77,11.3,19.0
+base,Base 2,recovery (day 11),PID-IFB nonadaptive,28,9.24,15.27,11.04,34.44,,,,,,,,,,,,,
+base,Base 2,recovery (day 11),BB controller,29,18.89,16.25,0.0,37.06,,,,,,,,,,,,,
+base,Base 2,after (days 12-16),PID-IFB adaptive,21,11.45,14.91,7.07,34.7,21.0,0.01,0.1,11.0,-0.12,-0.7,8.0,-0.09,-1.3,10.0,0.12,0.4,11.0
+base,Base 2,after (days 12-16),PID-IFB nonadaptive,28,12.0,15.56,8.23,35.87,,,,,,,,,,,,,
+base,Base 2,after (days 12-16),BB controller,29,18.87,16.25,0.0,36.47,,,,,,,,,,,,,
+overestimate_dinner,M1,before (days 0-6),PID-IFB adaptive,29,10.51,14.57,9.64,35.79,29.0,0.0,0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,5.0
+overestimate_dinner,M1,before (days 0-6),PID-IFB nonadaptive,29,10.51,14.57,9.5,35.79,,,,,,,,,,,,,
+overestimate_dinner,M1,before (days 0-6),BB controller,27,20.06,16.25,0.0,36.9,,,,,,,,,,,,,
+overestimate_dinner,M1,false information (days 7-10),PID-IFB adaptive,29,9.63,17.58,6.28,37.97,29.0,-0.87,-7.7,2.0,0.54,3.1,26.0,-0.27,-3.6,6.0,-0.62,-1.6,5.0
+overestimate_dinner,M1,false information (days 7-10),PID-IFB nonadaptive,29,11.25,17.26,7.51,38.59,,,,,,,,,,,,,
+overestimate_dinner,M1,false information (days 7-10),BB controller,27,20.06,19.58,0.0,40.58,,,,,,,,,,,,,
+overestimate_dinner,M1,recovery (day 11),PID-IFB adaptive,29,7.91,15.5,8.88,34.69,29.0,-1.06,-11.3,2.0,0.91,6.2,26.0,-0.95,-9.3,5.0,-1.08,-3.2,2.0
+overestimate_dinner,M1,recovery (day 11),PID-IFB nonadaptive,29,9.39,14.64,10.22,34.02,,,,,,,,,,,,,
+overestimate_dinner,M1,recovery (day 11),BB controller,27,20.06,16.25,0.0,36.31,,,,,,,,,,,,,
+overestimate_dinner,M1,after (days 12-16),PID-IFB adaptive,29,10.53,14.49,7.87,35.08,29.0,-0.55,-4.6,5.0,0.47,3.2,21.0,-0.36,-4.1,10.0,-0.37,-1.1,10.0
+overestimate_dinner,M1,after (days 12-16),PID-IFB nonadaptive,29,11.99,14.76,8.76,35.0,,,,,,,,,,,,,
+overestimate_dinner,M1,after (days 12-16),BB controller,27,20.05,16.25,0.0,36.47,,,,,,,,,,,,,
+false_meal_15,M2,before (days 0-6),PID-IFB adaptive,29,10.51,14.57,9.64,35.79,28.0,0.0,0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,5.0
+false_meal_15,M2,before (days 0-6),PID-IFB nonadaptive,28,10.82,14.58,9.66,36.53,,,,,,,,,,,,,
+false_meal_15,M2,before (days 0-6),BB controller,24,20.99,16.54,0.0,39.34,,,,,,,,,,,,,
+false_meal_15,M2,false information (days 7-10),PID-IFB adaptive,29,8.66,16.58,8.62,34.25,28.0,-1.46,-14.5,0.0,0.47,2.9,26.0,-0.14,-1.5,5.0,-0.97,-2.6,2.0
+false_meal_15,M2,false information (days 7-10),PID-IFB nonadaptive,28,10.05,16.63,9.48,36.88,,,,,,,,,,,,,
+false_meal_15,M2,false information (days 7-10),BB controller,24,20.99,20.56,0.0,42.2,,,,,,,,,,,,,
+false_meal_15,M2,recovery (day 11),PID-IFB adaptive,29,7.26,15.75,8.27,31.77,28.0,-1.76,-19.8,1.0,1.29,8.3,26.0,-1.29,-12.4,6.0,-1.46,-4.2,1.0
+false_meal_15,M2,recovery (day 11),PID-IFB nonadaptive,28,8.87,15.56,10.47,34.53,,,,,,,,,,,,,
+false_meal_15,M2,recovery (day 11),BB controller,24,20.99,16.59,0.0,39.38,,,,,,,,,,,,,
+false_meal_15,M2,after (days 12-16),PID-IFB adaptive,29,10.46,14.67,7.76,34.99,28.0,-0.59,-4.9,6.0,0.53,3.4,21.0,-0.37,-4.4,9.0,-0.28,-0.8,9.0
+false_meal_15,M2,after (days 12-16),PID-IFB nonadaptive,28,12.0,15.53,8.35,35.87,,,,,,,,,,,,,
+false_meal_15,M2,after (days 12-16),BB controller,24,20.97,16.33,0.0,39.11,,,,,,,,,,,,,
+underestimate_dinner,M3,before (days 0-6),PID-IFB adaptive,29,10.51,14.57,9.64,35.79,29.0,0.0,0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,5.0
+underestimate_dinner,M3,before (days 0-6),PID-IFB nonadaptive,29,10.51,14.57,9.5,35.79,,,,,,,,,,,,,
+underestimate_dinner,M3,before (days 0-6),BB controller,30,18.76,15.62,0.0,36.24,,,,,,,,,,,,,
+underestimate_dinner,M3,false information (days 7-10),PID-IFB adaptive,29,11.41,11.93,9.06,34.37,29.0,0.02,0.2,15.0,0.06,0.4,17.0,-0.03,-0.3,13.0,-0.02,-0.0,14.0
+underestimate_dinner,M3,false information (days 7-10),PID-IFB nonadaptive,29,11.17,12.54,8.76,34.23,,,,,,,,,,,,,
+underestimate_dinner,M3,false information (days 7-10),BB controller,30,18.76,12.42,0.0,32.59,,,,,,,,,,,,,
+underestimate_dinner,M3,recovery (day 11),PID-IFB adaptive,29,9.36,14.07,10.77,34.1,29.0,0.1,1.1,19.0,-0.15,-1.1,9.0,0.13,1.2,17.0,0.21,0.6,19.0
+underestimate_dinner,M3,recovery (day 11),PID-IFB nonadaptive,29,9.28,14.12,10.56,33.9,,,,,,,,,,,,,
+underestimate_dinner,M3,recovery (day 11),BB controller,30,18.76,15.62,0.0,36.48,,,,,,,,,,,,,
+underestimate_dinner,M3,after (days 12-16),PID-IFB adaptive,29,10.73,14.26,7.84,35.07,29.0,-0.3,-2.5,6.0,0.4,2.7,23.0,-0.36,-4.0,9.0,-0.29,-0.8,8.0
+underestimate_dinner,M3,after (days 12-16),PID-IFB nonadaptive,29,11.99,14.78,8.9,35.0,,,,,,,,,,,,,
+underestimate_dinner,M3,after (days 12-16),BB controller,30,18.75,15.62,0.0,36.02,,,,,,,,,,,,,
+unannounced_dinner,M4,before (days 0-6),PID-IFB adaptive,29,10.51,14.57,9.64,35.79,29.0,0.0,0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,5.0
+unannounced_dinner,M4,before (days 0-6),PID-IFB nonadaptive,29,10.51,14.57,9.5,35.79,,,,,,,,,,,,,
+unannounced_dinner,M4,before (days 0-6),BB controller,30,18.76,15.62,0.0,36.24,,,,,,,,,,,,,
+unannounced_dinner,M4,false information (days 7-10),PID-IFB adaptive,29,11.19,9.4,12.87,34.82,29.0,0.25,2.2,19.0,-0.08,-0.8,11.0,0.08,0.7,18.0,0.31,0.9,20.0
+unannounced_dinner,M4,false information (days 7-10),PID-IFB nonadaptive,29,11.24,9.48,11.59,34.24,,,,,,,,,,,,,
+unannounced_dinner,M4,false information (days 7-10),BB controller,30,18.76,9.39,0.0,29.55,,,,,,,,,,,,,
+unannounced_dinner,M4,recovery (day 11),PID-IFB adaptive,29,9.5,13.82,10.27,33.83,29.0,0.45,5.0,26.0,-0.37,-2.6,5.0,0.16,1.6,17.0,0.82,2.4,22.0
+unannounced_dinner,M4,recovery (day 11),PID-IFB nonadaptive,29,8.9,14.06,9.99,33.46,,,,,,,,,,,,,
+unannounced_dinner,M4,recovery (day 11),BB controller,30,18.76,16.59,0.0,36.76,,,,,,,,,,,,,
+unannounced_dinner,M4,after (days 12-16),PID-IFB adaptive,29,10.92,14.22,7.84,34.63,29.0,-0.34,-2.9,6.0,0.24,1.6,21.0,-0.3,-3.5,9.0,-0.38,-1.1,6.0
+unannounced_dinner,M4,after (days 12-16),PID-IFB nonadaptive,29,11.99,14.8,8.76,35.0,,,,,,,,,,,,,
+unannounced_dinner,M4,after (days 12-16),BB controller,30,18.75,15.62,0.0,36.02,,,,,,,,,,,,,
+early_dinner,M5,before (days 0-6),PID-IFB adaptive,28,10.82,14.58,9.73,36.52,28.0,0.0,0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,5.0
+early_dinner,M5,before (days 0-6),PID-IFB nonadaptive,28,10.82,14.58,9.66,36.53,,,,,,,,,,,,,
+early_dinner,M5,before (days 0-6),BB controller,30,18.76,15.62,0.0,36.24,,,,,,,,,,,,,
+early_dinner,M5,false information (days 7-10),PID-IFB adaptive,28,10.85,15.59,8.31,36.67,28.0,-0.43,-3.7,5.0,0.2,1.4,23.0,-0.23,-2.7,8.0,-0.39,-1.1,7.0
+early_dinner,M5,false information (days 7-10),PID-IFB nonadaptive,28,11.45,14.79,8.85,36.69,,,,,,,,,,,,,
+early_dinner,M5,false information (days 7-10),BB controller,30,18.76,15.62,0.0,35.95,,,,,,,,,,,,,
+early_dinner,M5,recovery (day 11),PID-IFB adaptive,28,8.77,15.81,8.78,35.28,28.0,-0.6,-6.4,4.0,0.4,2.5,22.0,-0.37,-3.6,6.0,-0.42,-1.2,6.0
+early_dinner,M5,recovery (day 11),PID-IFB nonadaptive,28,9.38,15.52,10.36,34.82,,,,,,,,,,,,,
+early_dinner,M5,recovery (day 11),BB controller,30,18.76,15.62,0.0,36.43,,,,,,,,,,,,,
+early_dinner,M5,after (days 12-16),PID-IFB adaptive,28,10.95,14.76,7.9,35.73,28.0,-0.48,-4.0,5.0,0.42,2.7,22.0,-0.44,-5.2,11.0,-0.35,-1.0,7.0
+early_dinner,M5,after (days 12-16),PID-IFB nonadaptive,28,12.0,15.56,8.42,35.87,,,,,,,,,,,,,
+early_dinner,M5,after (days 12-16),BB controller,30,18.75,15.62,0.0,36.02,,,,,,,,,,,,,
+late_dinner,M6,before (days 0-6),PID-IFB adaptive,29,10.51,14.57,9.64,35.79,29.0,0.0,0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,5.0
+late_dinner,M6,before (days 0-6),PID-IFB nonadaptive,29,10.51,14.57,9.5,35.79,,,,,,,,,,,,,
+late_dinner,M6,before (days 0-6),BB controller,30,18.76,15.62,0.0,36.24,,,,,,,,,,,,,
+late_dinner,M6,false information (days 7-10),PID-IFB adaptive,29,10.39,15.8,5.78,35.62,29.0,-0.33,-2.7,7.0,0.17,1.1,22.0,-0.28,-4.2,8.0,-0.3,-0.8,7.0
+late_dinner,M6,false information (days 7-10),PID-IFB nonadaptive,29,11.9,15.3,6.61,35.81,,,,,,,,,,,,,
+late_dinner,M6,false information (days 7-10),BB controller,30,18.76,15.62,0.0,35.95,,,,,,,,,,,,,
+late_dinner,M6,recovery (day 11),PID-IFB adaptive,29,8.95,15.14,8.61,35.05,29.0,-0.34,-3.6,8.0,0.25,1.7,21.0,-0.1,-1.0,8.0,-0.23,-0.7,7.0
+late_dinner,M6,recovery (day 11),PID-IFB nonadaptive,29,9.39,14.55,10.25,35.21,,,,,,,,,,,,,
+late_dinner,M6,recovery (day 11),BB controller,30,18.76,15.62,0.0,35.95,,,,,,,,,,,,,
+late_dinner,M6,after (days 12-16),PID-IFB adaptive,29,10.57,14.3,7.89,34.6,29.0,-0.46,-3.8,5.0,0.44,3.0,23.0,-0.44,-5.0,11.0,-0.41,-1.2,7.0
+late_dinner,M6,after (days 12-16),PID-IFB nonadaptive,29,11.99,14.81,8.74,35.01,,,,,,,,,,,,,
+late_dinner,M6,after (days 12-16),BB controller,30,18.75,15.62,0.0,36.02,,,,,,,,,,,,,
+false_meal_cgm,R1,before (days 0-6),PID-IFB adaptive,23,11.12,14.57,7.88,34.63,23.0,-0.0,-0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,5.0
+false_meal_cgm,R1,before (days 0-6),PID-IFB nonadaptive,27,11.12,14.6,9.5,35.79,,,,,,,,,,,,,
+false_meal_cgm,R1,before (days 0-6),BB controller,25,20.06,15.0,0.0,35.58,,,,,,,,,,,,,
+false_meal_cgm,R1,illness (days 7-10),PID-IFB adaptive,23,16.6,29.77,11.89,64.94,23.0,6.09,66.1,23.0,-3.04,-7.6,5.0,4.24,52.2,23.0,7.33,13.1,23.0
+false_meal_cgm,R1,illness (days 7-10),PID-IFB nonadaptive,27,10.64,40.24,8.12,59.75,,,,,,,,,,,,,
+false_meal_cgm,R1,illness (days 7-10),BB controller,25,20.06,38.64,0.0,56.18,,,,,,,,,,,,,
+false_meal_cgm,R1,recovery (day 11),PID-IFB adaptive,23,13.42,8.5,13.96,37.42,23.0,3.89,40.7,21.0,-5.45,-38.7,1.0,4.71,44.8,19.0,1.69,5.1,19.0
+false_meal_cgm,R1,recovery (day 11),PID-IFB nonadaptive,27,9.56,16.46,11.26,33.3,,,,,,,,,,,,,
+false_meal_cgm,R1,recovery (day 11),BB controller,25,20.06,15.0,0.0,35.58,,,,,,,,,,,,,
+false_meal_cgm,R1,after (days 12-16),PID-IFB adaptive,23,11.42,13.88,7.29,33.62,23.0,0.07,0.6,13.0,-0.13,-0.9,11.0,0.06,0.8,12.0,0.09,0.3,13.0
+false_meal_cgm,R1,after (days 12-16),PID-IFB nonadaptive,27,11.99,16.32,8.92,35.01,,,,,,,,,,,,,
+false_meal_cgm,R1,after (days 12-16),BB controller,25,20.05,15.0,0.0,35.58,,,,,,,,,,,,,
+overestimate_high,R2,before (days 0-6),PID-IFB adaptive,21,11.66,14.6,8.71,35.79,21.0,-0.0,-0.0,4.0,0.0,0.0,0.0,0.0,0.0,2.0,-0.0,-0.0,5.0
+overestimate_high,R2,before (days 0-6),PID-IFB nonadaptive,28,10.82,14.58,9.66,36.53,,,,,,,,,,,,,
+overestimate_high,R2,before (days 0-6),BB controller,29,18.89,16.25,0.0,36.9,,,,,,,,,,,,,
+overestimate_high,R2,illness (days 7-10),PID-IFB adaptive,21,18.31,18.35,22.56,67.03,21.0,7.57,59.9,21.0,-2.85,-11.3,1.0,5.57,31.3,20.0,9.25,17.2,21.0
+overestimate_high,R2,illness (days 7-10),PID-IFB nonadaptive,28,11.61,27.8,19.0,55.96,,,,,,,,,,,,,
+overestimate_high,R2,illness (days 7-10),BB controller,29,18.89,30.08,0.0,49.86,,,,,,,,,,,,,
+overestimate_high,R2,recovery (day 11),PID-IFB adaptive,21,15.23,8.83,14.07,40.82,21.0,4.19,35.7,19.0,-6.36,-38.6,0.0,5.97,58.6,17.0,3.36,10.1,18.0
+overestimate_high,R2,recovery (day 11),PID-IFB nonadaptive,28,9.24,15.27,10.73,34.43,,,,,,,,,,,,,
+overestimate_high,R2,recovery (day 11),BB controller,29,18.89,16.25,0.0,37.06,,,,,,,,,,,,,
+overestimate_high,R2,after (days 12-16),PID-IFB adaptive,21,11.41,15.0,7.4,34.71,21.0,0.04,0.3,11.0,-0.1,-0.6,9.0,-0.08,-1.2,10.0,0.11,0.3,11.0
+overestimate_high,R2,after (days 12-16),PID-IFB nonadaptive,28,12.0,15.56,8.23,35.87,,,,,,,,,,,,,
+overestimate_high,R2,after (days 12-16),BB controller,29,18.87,16.25,0.0,36.47,,,,,,,,,,,,,
+overestimate_all,S1,learning (days 0-5),PID-IFB adaptive,27,9.94,19.43,7.36,39.82,26.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+overestimate_all,S1,learning (days 0-5),PID-IFB nonadaptive,27,9.3,19.12,7.36,36.55,,,,,,,,,,,,,
+overestimate_all,S1,learning (days 0-5),BB controller,25,20.06,24.38,0.0,46.21,,,,,,,,,,,,,
+overestimate_all,S1,adaptation active (days 6-16),PID-IFB adaptive,27,8.44,21.77,4.52,37.17,26.0,-1.1,-10.8,4.0,0.58,2.7,20.0,-0.17,-3.2,10.0,-0.54,-1.4,6.0
+overestimate_all,S1,adaptation active (days 6-16),PID-IFB nonadaptive,27,9.66,21.35,5.76,35.7,,,,,,,,,,,,,
+overestimate_all,S1,adaptation active (days 6-16),BB controller,25,20.06,24.38,0.0,46.2,,,,,,,,,,,,,
+underestimate_all,S2,learning (days 0-5),PID-IFB adaptive,27,11.88,7.86,13.17,35.34,27.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+underestimate_all,S2,learning (days 0-5),PID-IFB nonadaptive,28,11.8,7.8,13.05,34.75,,,,,,,,,,,,,
+underestimate_all,S2,learning (days 0-5),BB controller,30,18.76,9.55,0.0,29.13,,,,,,,,,,,,,
+underestimate_all,S2,adaptation active (days 6-16),PID-IFB adaptive,27,11.77,7.92,12.89,34.85,27.0,-0.05,-0.4,12.0,0.08,1.0,17.0,-0.13,-1.0,9.0,-0.03,-0.1,12.0
+underestimate_all,S2,adaptation active (days 6-16),PID-IFB nonadaptive,28,11.68,8.04,12.8,34.11,,,,,,,,,,,,,
+underestimate_all,S2,adaptation active (days 6-16),BB controller,30,18.76,9.13,0.0,28.54,,,,,,,,,,,,,

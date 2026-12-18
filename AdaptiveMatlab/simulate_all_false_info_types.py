@@ -94,7 +94,10 @@ during (7-10), recovery (11) and after the illness (12-16).
   summary_base_no_illness_M_periods.csv  base_no_illness with the periods of M1-M6
   analysis_paired_deltas.csv         scenario - reference per patient (same controller and days;
                                      patients that crashed in neither): mean, median, Q1, Q3,
-                                     number of patients worse and better
+                                     number of patients worse and better (columns d_). The row of
+                                     PID-IFB adaptive also holds the double difference (columns
+                                     dd_): its change minus the change of PID-IFB nonadaptive for
+                                     the same patient, i.e. the part caused by the adaptation
   analysis_crashes.csv               one row per crashed run: day, time and period of the crash
   analysis_crash_counts.csv          crashes per scenario, controller and period
  analysis_median_isf.csv            median s^ (the ISF column of the isf log, dimensionless) of
@@ -206,6 +209,13 @@ REFERENCE = {s: ("base" if s in (*FALSE_MEAL_RULES, *OVERESTIMATE_RULES) else "b
 RECOVERY_DAYS = 1                      # first day(s) after the illness / false information
 LEARNING_DAYS = 6                      # cfg.AdaptationStartDays of adaptiveController780G (default)
 BOLUS_WINDOW_MIN = 15                  # meal bolus: insulin from the announcement until this after it
+DOSE_BIN_MIN  = 60.0                   # insulin panel: bin length of the dosing bars [min]
+DOSE_AXIS_U   = 40.0                   # insulin panel: fixed full-scale of the reversed dosing axis [U]
+DOSE_LEGEND_Y = 0.80                   # insulin panel: top of the dosing legend, as a fraction of panel height
+CTRL_LEGEND_Y = 0.72                   # top of the controller legend, just below the dosing legend
+CTRL_LEGEND_ROWS = 3                   # controller legend: at most this many rows, as few columns as fit
+LEGEND_FONTSIZE = 11                   # text size of the legends
+ISF_LEGEND_BAND = 0.06                 # estimate panel: empty band below 0, as a fraction of the top, for the legend
 TIMING_PAIR_H = 2.0                    # h; announcement and unannounced meal this close: one meal (M5, M6)
 PERIODS = {"pre": "before illness", "illness": "during illness", "recovery": "recovery",
            "post": "after illness"}    # table labels with illness
@@ -215,7 +225,13 @@ CASE_STYLE = {                         # case: (label, colour); colours as ISF_a
     "illness_no_adapt": ("PID-IFB nonadaptive", "tab:purple"),
     "illness": ("PID-IFB adaptive", "black"),
 }
+TRACE_STYLE = {                        # BGL traces, no transparency; the adaptive run is drawn
+    "illness":          dict(lw=1.8, alpha=1.0, zorder=3),   # first and thicker, so it shows as an
+    "illness_BB":       dict(lw=1.0, alpha=1.0, zorder=4),   # edge under the two drawn on top of it
+    "illness_no_adapt": dict(lw=1.0, alpha=1.0, zorder=5),
+}
 CONTROLLER = {c: label for c, (label, _) in CASE_STYLE.items()}
+TABLE_FONTSIZE = 11                    # text size of the metrics table
 TABLE_FONTSIZE = 11                    # text size of the metrics table
 ILLNESS_COLOUR, ILLNESS_ALPHA = "tab:red", 0.08          # illness / false information shading
 RECOVERY_COLOUR, RECOVERY_ALPHA = "tab:orange", 0.10     # recovery shading
@@ -474,7 +490,7 @@ def shade(a, meta, legend=True):
     if meta.get("illness", True):
         a.axvspan(d0, d1, color=ILLNESS_COLOUR, alpha=ILLNESS_ALPHA, lw=0, label=lab("illness"))
         a.axvspan(d1, d1 + RECOVERY_DAYS, color=RECOVERY_COLOUR, alpha=RECOVERY_ALPHA, lw=0,
-                  label=lab("recovery (first day after the illness)"))
+                  label=lab("recovery"))
     elif meta.get("false_info_days"):
         f0, f1 = meta["false_info_days"]
         a.axvspan(f0, f1, color=ILLNESS_COLOUR, alpha=ILLNESS_ALPHA, lw=0, label=lab("false information"))
@@ -547,8 +563,9 @@ def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
     """Left axis: the estimate s^ of PID-IFB adaptive (the s^ applied from each midnight and the
     daily estimates, as logged). Right axis: the true relative insulin sensitivity s(t), scaled so
     that s = 1 lies at s^_pre (mean daily estimate before the illness / false information) and
-    both axes start at 0, so that equal heights are equal relative changes. Returns the right axis
-    (None if there is no estimate to scale by; s(t) is then drawn on ax)."""
+    both axes share the zero, so that equal heights are equal relative changes. An empty band of
+    ISF_LEGEND_BAND x the top is kept below 0 for the legend. Returns the right axis (None if
+    there is no estimate to scale by; s(t) is then drawn on ax)."""
     ax.axvspan(0, LEARNING_DAYS, color="0.85", alpha=0.5, lw=0,
                label=f"learning period (days 0-{LEARNING_DAYS - 1})")
     isf = runs["illness"][2] if "illness" in runs else None
@@ -564,23 +581,24 @@ def plot_isf_used(ax, patient, truth, runs, meta, out_dir):
     days = np.r_[0.0, isf["day"], meta["days"]]       # applied from the midnight at the start of the day
     used = np.r_[1.0, isf["ISF"], isf["ISF"].iloc[-1]]
     label = (r"$\hat{s}$ used for the doses (left axis)" if absolute else
-             r"$\hat{s}$ used by the model, $U_{\max}$ and PID (left axis; bolus: $\hat{s}/\hat{s}_{\mathrm{start}}$)")
+             r"$\hat{s}$ used by the adaptive controller")
     ax.step(days, used, where="post", color="tab:blue", lw=2, label=label)
     ax.plot(isf["day"] - 0.5, isf["ISF_day"], "o", color="tab:orange", ms=5,
-            label=r"daily estimate $\hat{s}_d$, at the middle of the day it describes (left axis)")
+            label=r"daily estimate $\hat{s}_d$, at the middle of the day it describes")
     top = 1.12 * max(float(isf["ISF_day"].max()), float(isf["ISF"].max()), 1.0)
-    ax.set_ylim(0, top)
+    bottom = -ISF_LEGEND_BAND * top                   # empty band under the data, for the legend
+    ax.set_ylim(bottom, top)
+    ax.set_yticks(np.arange(0, top + 1e-9, 0.5))      # no ticks in the legend band
+    ax.axhline(0, color="0.6", lw=0.8)
     ax.set_ylabel(r"estimate $\hat{s}$")
     right = ax.twinx()                                # common zero; s = 1 at s^_pre
-    right.set_ylim(0, top / s_pre)
+    right.set_ylim(bottom / s_pre, top / s_pre)       # same scaling, so 0 stays at the same height
+    right.set_yticks(np.arange(0, top / s_pre + 1e-9, 0.2))
     right.plot(truth["day"], truth["s_true"], color="tab:red", lw=2,
                label=r"true relative insulin sensitivity $s(t)$ (right axis)")
     right.set_ylabel(r"true relative insulin sensitivity $s$", color="tab:red")
     right.tick_params(axis="y", colors="tab:red")
     right.spines["right"].set_color("tab:red")
-    #right.text(0.995, 0.02, rf"right axis: $s$ = 1 at $\hat{{s}}_{{\mathrm{{pre}}}}$ = {s_pre:.2f} "
-               #rf"(mean $\hat{{s}}_d$, days 0-{d0 - 1:g}); both axes start at 0",
-               #transform=right.transAxes, ha="right", va="bottom", fontsize=8, color="0.3")
     return right
 
 def plot_boluses(ax, runs, meta):
@@ -605,71 +623,82 @@ def plot_boluses(ax, runs, meta):
     ax.set_ylim(bottom=0)
     ax.set_ylabel("meal bolus [U]")
     if ax.get_legend_handles_labels()[0]:
-        ax.legend(loc="upper left", fontsize=7, ncol=2)
+        ax.legend(loc="upper left", fontsize=10, ncol=2)
 
 
 def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     if SHOW_MEALS:
-        fig, ax = plt.subplots(4, 1, figsize=(13, 15), gridspec_kw={"height_ratios": [1.3, 0.7, 1, 1.4]})
+        fig, ax = plt.subplots(4, 1, figsize=(13, 16.3),
+                               gridspec_kw={"height_ratios": [1.3, 0.7, 1, 1.4]})
     else:                                              # no meal bolus panel: ax[1] is not drawn
-        fig, axs = plt.subplots(3, 1, figsize=(13, 12.5), gridspec_kw={"height_ratios": [1.3, 1, 1.4]})
+        fig, axs = plt.subplots(3, 1, figsize=(13, 14), gridspec_kw={"height_ratios": [1.3, 1, 1.4]})
         ax = [axs[0], None, axs[1], axs[2]]
     for a in (a for a in ax[1:3] if a is not None):
         a.sharex(ax[0])
     for i, a in enumerate(ax[:3]):
         if a is not None:
             shade(a, meta, legend=i != 1)              # the bolus panel: markers only in its legend
-    for case, (label, colour) in CASE_STYLE.items():
+    for case in ("illness", "illness_BB", "illness_no_adapt"):   # adaptive first: underneath the others
         if case in runs:
+            label, colour = CASE_STYLE[case]
             h = runs[case][0]
-            ax[0].plot(h["day"], h["BG"], color=colour, label=label,
-                       lw=0.9 if case == "illness" else 0.7,
-                       alpha=0.9 if case == "illness" else 0.45,
-                       zorder=5 if case == "illness" else 3)
+            ax[0].plot(h["day"], h["BG"], color=colour, label=label, **TRACE_STYLE[case])
             t = announcement_table(h)
             false = t[(t["announced_g"] > 1.0) & (t["kind"] != "as eaten")]
             if SHOW_MEALS and len(false) and not meta.get("announce_factor"):   # stress tests: every meal, no stars
                 ax[0].plot(false["day"], h["BG"].to_numpy()[false["index"].to_numpy(int)], "*", ms=11,
-                           mfc=colour, mec=FALSE_INFO_COLOUR, mew=1.2, ls="none", zorder=5,
+                           mfc=colour, mec=FALSE_INFO_COLOUR, mew=1.2, ls="none", zorder=6,
                            label=f"{label}: meal bolus for false information ({len(false)})")
             missed = t[t["kind"] == "not announced"]
             if SHOW_MEALS and len(missed) and not meta.get("announce_factor"):
                 ax[0].plot(missed["day"], h["BG"].to_numpy()[missed["index"].to_numpy(int)], "X", ms=9,
-                           mfc=colour, mec=FALSE_INFO_COLOUR, mew=1.0, ls="none", zorder=5,
+                           mfc=colour, mec=FALSE_INFO_COLOUR, mew=1.0, ls="none", zorder=6,
                            label=f"{label}: meal eaten, not announced ({len(missed)})")
     for y in (70, 180):
         ax[0].axhline(y, color="tab:green", ls="--", lw=0.8)
     ax[0].set_ylabel("BGL [mg/dL]")
-    # ---- insulin dosing of the adaptive controller, in a reserved band at the top ----
+    axd = None                                          # dosing axis; stays None if there is no adaptive run
+    # ---- insulin dosing of the adaptive controller, hanging from the top on a fixed axis ----
     if "illness" in runs:
         hd    = runs["illness"][0]
-        basal = hd["basal"].fillna(0).to_numpy(float)
-        bolus = hd["bolus"].fillna(0).to_numpy(float)
+        st    = (hd["Time"].iloc[1] - hd["Time"].iloc[0]).total_seconds() / 60
+        basal = hd["basal"].fillna(0).to_numpy(float) * st                  # U/min -> U per sample
+        bolus = hd["bolus"].fillna(0).to_numpy(float) * st
         ann   = hd["CHO_announced"].fillna(0).to_numpy(float) if "CHO_announced" in hd else np.zeros(len(hd))
         dd    = hd["day"].to_numpy(float)
-        st    = (hd["Time"].iloc[1] - hd["Time"].iloc[0]).total_seconds() / 60
         win   = int(round(BOLUS_WINDOW_MIN / st))
-        meal  = np.zeros(len(hd), bool)
+        near  = np.zeros(len(hd), bool)                                     # within BOLUS_WINDOW_MIN of an announcement
         for i in np.flatnonzero(ann > 0):
-            meal[i:i + win + 1] = True
-        mt    = announcement_table(hd)
-        mt    = mt[mt["announced_g"] > 1.0]                 # meal boluses (summed per meal)
-        corr  = (bolus > 0) & ~meal                         # corrections = bolus outside meal windows
-        basal_uh = basal * 60.0 / st                        # U/step -> U/h: basal as a visible rate line
+            near[i:i + win + 1] = True
+        bw    = DOSE_BIN_MIN / 1440.0                                       # bar width in days
+        b     = np.floor(dd / bw).astype(int)                               # bin index, from the start of day 0
+        nb    = int(b.max()) + 1
+        ba    = np.bincount(b, basal, nb)                                   # U per bin, basal
+        me    = np.bincount(b, np.where(near, bolus, 0.0), nb)              # U per bin, meal boluses
+        co    = np.bincount(b, np.where(near, 0.0, bolus), nb)              # U per bin, corrections
+        xb    = (np.arange(nb) + 0.5) * bw                                  # bar centres [day]
 
         gmin = min(runs[c][0]["BG"].min() for c in runs)
         gmax = max(runs[c][0]["BG"].max() for c in runs)
         ax[0].set_ylim(max(0.0, gmin - 5), gmax / 0.72)     # glucose in the bottom ~72 %, top ~28 % free
 
         axd = ax[0].twinx()
-        axd.vlines(dd[corr], 0, bolus[corr],    color="goldenrod", lw=1.1, label="correction", zorder=2)
-        axd.vlines(mt["day"], 0, mt["bolus_U"], color="tab:red",   lw=1.5, label="meal bolus", zorder=3)
-        axd.step(dd, basal_uh, where="mid",     color="tab:blue",  lw=1.0, label="basal [U/h]", zorder=4)
-        dmax = max(mt["bolus_U"].max() if len(mt) else 0.0,
-                   bolus[corr].max() if corr.any() else 0.0, basal_uh.max(), 1e-6)
-        axd.set_ylim(dmax / 0.26, 0)                        # dosing confined to the top ~26 %, 0 at the top
-        axd.set_ylabel("insulin  [U stems,  U/h basal]")
-        axd.legend(loc="upper left", fontsize=8, ncol=3)
+        kw  = dict(width=bw, align="center", linewidth=0)                   # tiled bars: no edge, no gap
+        axd.bar(xb, ba,                 color="tab:blue",  label="basal",       zorder=2, **kw)
+        axd.bar(xb, co, bottom=ba,      color="goldenrod", label="correction",  zorder=3, **kw)
+        axd.bar(xb, me, bottom=ba + co, color="tab:red",   label="meal bolus",  zorder=4, **kw)
+        mt  = announcement_table(hd)
+        bad = mt[(mt["announced_g"] > 1.0) & (mt["kind"] != "as eaten")]    # bolus given for false information
+        if len(bad) and not meta.get("announce_factor"):                    # stress tests: every meal, no markers
+            ib = np.floor(bad["day"].to_numpy(float) / bw).astype(int)
+            axd.plot(xb[ib], (ba + co + me)[ib], marker="o", ms=8, ls="none",
+                     mfc="none", mec=FALSE_INFO_COLOUR, mew=1.6, zorder=6,
+                     label=f"meal bolus for false information ({len(bad)})")
+        axd.set_ylim(DOSE_AXIS_U, 0)                        # 0 at the top: dosing hangs down, fixed scale
+        axd.set_ylabel(f"insulin per {DOSE_BIN_MIN:g} min [U] for PID-IFB adaptive")
+        dose_leg = axd.legend(loc="upper left", bbox_to_anchor=(0.0, DOSE_LEGEND_Y),
+                              fontsize=LEGEND_FONTSIZE, ncol=3, framealpha=0.9, borderaxespad=0.0)
+        axd.add_artist(dose_leg)                            # kept when the controller legend is added below
     title = f"{THESIS_NAME.get(kind, kind)}: " + ("illness" if meta.get("illness", True) else "no illness")
     if meta.get("announce_factor") not in (None, 1.0):
         title += f", every meal announced {meta['announce_factor']:g} x what is eaten"
@@ -688,7 +717,15 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
         title += (f", meals announced {r['factor']:g} x when CGM > {r['cgm_above']:g} mg/dL "
                   f"(days {r['days'][0]:g}-{r['days'][1] - 1:g})")
     ax[0].set_title(f"{patient} - {title}")
-    ax[0].legend(loc="upper right", fontsize=8)
+    hc, lc = ax[0].get_legend_handles_labels()          # controllers: on the dosing axis, above the bars
+    rank = {CASE_STYLE[c][0]: i for i, c in enumerate(CASE_STYLE)}      # legend order independent of
+    o = sorted(range(len(lc)), key=lambda i: (rank.get(lc[i], len(rank)), i))   # the draw order
+    hc, lc = [hc[i] for i in o], [lc[i] for i in o]
+    ncol = max(1, -(-len(lc) // CTRL_LEGEND_ROWS))      # as few columns as fit in CTRL_LEGEND_ROWS rows
+    (axd if axd is not None else ax[0]).legend(hc, lc, loc="upper left",
+                                               bbox_to_anchor=(0.0, CTRL_LEGEND_Y),
+                                               fontsize=LEGEND_FONTSIZE, ncol=ncol,
+                                               framealpha=0.9, borderaxespad=0.0)
 
     if SHOW_MEALS:
         plot_boluses(ax[1], runs, meta)
@@ -699,7 +736,9 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     handles, labels = ax[2].get_legend_handles_labels()
     if right is not None:                              # s(t) is on the right axis
         handles, labels = handles + right.get_legend_handles_labels()[0], labels + right.get_legend_handles_labels()[1]
-    (right if right is not None else ax[2]).legend(handles, labels, loc="lower left", fontsize=8)   # on top
+    (right if right is not None else ax[2]).legend(handles, labels, loc="lower left",
+                                                   fontsize=LEGEND_FONTSIZE, ncol=1,
+                                                   framealpha=0.9)        # in the band below 0
     for a in (a for a in ax[:2] if a is not None):
         plt.setp(a.get_xticklabels(), visible=False)
 
@@ -707,7 +746,6 @@ def plot_patient(patient, kind, runs, metrics, meta, out_dir):
     fig.tight_layout()
     fig.savefig(out_dir / f"{patient}_{kind}.png", dpi=150)
     plt.close(fig)
-
 
 # ---------------------------------------------------------------- per scenario
 def analyze(kind, patients, out_dir):
@@ -883,7 +921,13 @@ def summary(runs, s, periods):
 def paired_deltas(runs, metas):
     """Scenario - reference per patient, same controller and days, patients crashed in neither.
     The periods before any false information or illness are left out (identical by design),
-    except in the stress tests, where the false information starts on day 0."""
+    except in the stress tests, where the false information starts on day 0.
+    The row of PID-IFB adaptive also carries the double difference (columns dd_): its own change
+    minus the change of PID-IFB nonadaptive for the same patient, period and metric, over the
+    patients that crashed in none of the four runs. Since the two configurations differ only in
+    the adaptation, this is the part of the effect of the false information that the adaptation
+    itself causes, while the d_ columns also contain what the false information does to a
+    controller that does not adapt."""
     out = []
     for s, r in REFERENCE.items():
         if s not in metas or r not in metas:
@@ -892,6 +936,7 @@ def paired_deltas(runs, metas):
         if s not in NO_ILLNESS_SCENARIOS:
             periods = dict(list(periods.items())[1:])
         for name, (a, b) in periods.items():
+            deltas, rows = {}, {}
             for c in CASE_STYLE:
                 sel = lambda k: runs[(runs["scenario"] == k) & (runs["case"] == c) & (runs["a"] == a)
                                      & (runs["b"] == b) & ~runs["crashed"]].set_index("patient")
@@ -911,9 +956,23 @@ def paired_deltas(runs, metas):
                     row[f"q3_d_{label}"] = round(d[k].quantile(0.75), 2)
                     row[f"n_worse_{label}"] = int(worse.sum())
                     row[f"n_better_{label}"] = int(better.sum())
+                deltas[c], rows[c] = d, row
                 out.append(row)
+            if "illness" in deltas and "illness_no_adapt" in deltas:   # caused by the adaptation alone
+                both = deltas["illness"].index.intersection(deltas["illness_no_adapt"].index)
+                if len(both):
+                    dd = deltas["illness"].loc[both] - deltas["illness_no_adapt"].loc[both]
+                    row = rows["illness"]
+                    row["n_patients_dd"] = len(both)
+                    for k, label in METRICS.items():
+                        better = dd[k] > 0 if k in HIGHER_IS_BETTER else dd[k] < 0
+                        worse = dd[k] < 0 if k in HIGHER_IS_BETTER else dd[k] > 0
+                        row[f"median_dd_{label}"] = round(dd[k].median(), 2)
+                        row[f"q1_dd_{label}"] = round(dd[k].quantile(0.25), 2)
+                        row[f"q3_dd_{label}"] = round(dd[k].quantile(0.75), 2)
+                        row[f"n_worse_dd_{label}"] = int(worse.sum())
+                        row[f"n_better_dd_{label}"] = int(better.sum())
     return pd.DataFrame(out)
-
 
 def analyze_all(base_dir, scenarios=SCENARIOS):
     """The analysis CSVs (docstring, ANALYSIS) of all scenarios with results in base_dir."""
@@ -941,6 +1000,11 @@ def analyze_all(base_dir, scenarios=SCENARIOS):
         print("\npaired differences (scenario - reference), TIR:")
         print(deltas[["name", "period", "controller", "n_patients", "median_d_TIR", "q1_d_TIR",
                       "q3_d_TIR", "n_worse_TIR", "n_better_TIR"]].to_string(index=False))
+        dd = deltas[deltas["median_dd_TIR"].notna()] if "median_dd_TIR" in deltas else deltas.iloc[:0]
+        if len(dd):
+            print("\ncaused by the adaptation (adaptive - nonadaptive of the differences above):")
+            print(dd[["name", "period", "n_patients_dd", "median_dd_TIR", "n_worse_dd_TIR",
+                      "median_dd_TBR", "n_worse_dd_TBR"]].to_string(index=False))
 
     crash_cols = ["scenario", "name", "controller", "patient", "crash_day", "crash_time", "crash_period"]
     crashes = crashes if len(crashes) else pd.DataFrame(columns=crash_cols)   # 3) crashes
